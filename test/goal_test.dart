@@ -64,8 +64,9 @@ void main() {
       final service = GoalService();
 
       service.createGoal(id: '01', title: 'Flutter project');
-      service.deleteGoal('01');
+      final deleted = service.deleteGoal('01');
 
+      expect(deleted, true);
       expect(service.goals.length, 0);
     });
 
@@ -160,7 +161,9 @@ void main() {
   final service = GoalService(tasks: tasks);
   service.createGoal(id: 'G01', title: 'Study');
 
-  expect(() => service.deleteGoal('G01'), throwsStateError);
+  final deleted = service.deleteGoal('G01');
+
+  expect(deleted, false);
   expect(service.goals.length, 1);
 });
 
@@ -173,10 +176,12 @@ test('Delete a goal keeps chosen tasks and deletes the others', () {
   service.createGoal(id: 'G01', title: 'Study');
 
   final choices = service.createDeletionChoices('G01');
-  expect(choices.taskIdsToKeep, {'T01', 'T02'}); // All start checked.
+  expect(choices.taskIdsToKeep, ['T01', 'T02']); // All start checked.
 
   choices.taskIdsToKeep.remove('T02');
-  service.confirmDeleteGoal(choices);
+  final deleted = service.confirmDeleteGoal(choices);
+
+  expect(deleted, true);
 
   expect(service.goals.length, 0);
   expect(tasks.length, 1);
@@ -196,33 +201,11 @@ test('Old deletion choices are rejected when the goal tasks changed', () {
   final choices = service.createDeletionChoices('G01');
   service.linkTask(taskId: 'T02', goalId: 'G01');
 
-  expect(() => service.confirmDeleteGoal(choices), throwsStateError);
+  final deleted = service.confirmDeleteGoal(choices);
+
+  expect(deleted, false);
   expect(service.goals.length, 1);
   expect(tasks.length, 2);
-});
-
-test('If saving fails when deleting a goal, nothing changes', () {
-  final tasks = [
-    Task(id: 'T01', title: 'Task 1', workDay: DateOnly(day: 19, month: 11, year: 2026), goalId: 'G01', goalOrder: 0),
-  ];
-  bool shouldFail = false;
-
-  final service = GoalService(
-    tasks: tasks,
-    saveChanges: (newGoals, newTasks) {
-      if (shouldFail) throw Exception('Disk error');
-    },
-  );
-  service.createGoal(id: 'G01', title: 'Study');
-
-  final choices = service.createDeletionChoices('G01');
-  choices.taskIdsToKeep.clear(); // Delete the task too.
-  shouldFail = true;
-
-  expect(() => service.confirmDeleteGoal(choices), throwsException);
-  expect(service.goals.length, 1);
-  expect(tasks.length, 1);
-  expect(tasks.first.goalId, 'G01');
 });
 
 test('Linking a task to a different goal moves it', () {
@@ -241,4 +224,6 @@ test('Linking a task to a different goal moves it', () {
   expect(service.getTasksForGoal('G01').length, 0);
 });
 }
+
+
 

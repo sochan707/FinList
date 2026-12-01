@@ -3,11 +3,8 @@ class Goal{
   final String title;
   final String? description;
 
-  Goal({
-    required this.id, 
-    required this.title,
-    this.description
-  }){
+  Goal({ required this.id, required this.title, this.description}){
+
     if(id.trim().isEmpty){
       throw ArgumentError('Goal ID cannot be empty');
     }

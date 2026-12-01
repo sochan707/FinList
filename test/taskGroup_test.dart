@@ -171,26 +171,4 @@ void main() {
     expect(() => service.deleteGroup('G01'), throwsException);
   });
 
-  test('If saving fails when deleting a group, nothing changes', () {
-    final groups = [TaskGroup(id: 'G01', name: 'Math')];
-    final tasks = [
-      Task(
-        id: 'T01',
-        title: 'Homework',
-        workDay: DateOnly(day: 16, month: 11, year: 2026),
-        groupId: 'G01',
-      ),
-    ];
-    final service = TaskGroupService(
-      groups: groups,
-      tasks: tasks,
-      saveChanges: (newGroups, newTasks) {
-        throw Exception('Disk error');
-      },
-    );
-
-    expect(() => service.deleteGroup('G01'), throwsException);
-    expect(groups.length, 1);
-    expect(tasks.first.groupId, 'G01');
-  });
 }

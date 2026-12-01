@@ -1,9 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'dateOnly.dart';
 import 'subTask.dart';
 
-enum TaskPriority {low, medium, high,}
+enum TaskPriority { low, medium, high }
 
 class Task {
   final String id;
@@ -28,22 +27,5 @@ class Task {
 
   final TaskPriority? priority;
 
-  Task({
-    required this.id,
-    required this.title,
-    required this.workDay,
-    this.isCompleted = false,
-    this.isTopPriority = false,
-    this.rewardGranted = false,
-    List<SubTask>? subTasks,
-    this.dueDate,
-    this.dueTime,
-    this.plannedTime,
-    this.reminderAt,
-    this.notes,
-    this.groupId,
-    this.goalId,
-    this.goalOrder,
-    this.priority,
-  }) : subTasks = subTasks ?? [];
+  Task({required this.id, required this.title, required this.workDay, this.isCompleted = false, this.isTopPriority = false, this.rewardGranted = false, this.subTasks = const [], this.dueDate, this.dueTime, this.plannedTime, this.reminderAt, this.notes, this.groupId, this.goalId, this.goalOrder, this.priority,});
 }
