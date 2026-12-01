@@ -1,9 +1,11 @@
 import '../model/scheduleItem_model.dart';
 import '../model/dateOnly.dart';
 import 'dateOnly_service.dart';
+import '../model/scheduleException_model.dart';
 
 class ScheduleService {
   final List<ScheduleItem> _schedules = [];
+  final List<ScheduleException> _exceptions = [];
 
   void validateSchedule(ScheduleItem schedule){
     final repeatEndDate = schedule.repeatEndDate;
@@ -98,10 +100,36 @@ class ScheduleService {
     _schedules[index] = updated;
   }
 
+  void cancelWeeklyRepeatOnDate(String scheduleItemId, DateOnly originalDate) {
+    ScheduleItem? schedule = _findSchedule(scheduleItemId);
+    ScheduleException? exception = _findException(scheduleItemId, originalDate);
+
+    if (schedule == null || !schedule.repeatsWeekly || !_weeklyRepeatOnDate(schedule, originalDate)) {
+      throw Exception('No weekly occurrence on this date');
+    }
+
+    final cancelled = ScheduleException(scheduleItemId: scheduleItemId, originalDate: originalDate, isCancelled: true);
+
+    if (exception == null) {
+      _exceptions.add(cancelled);
+    } else {
+      _exceptions[_exceptions.indexOf(exception)] = cancelled;
+    }
+  }
+
   ScheduleItem? _findSchedule(String id){
     for(var s in _schedules){
       if(s.id == id){
         return s;
+      }
+    }
+    return null;
+  }
+
+  ScheduleException? _findException(String id, DateOnly originalDate){
+    for(var e in _exceptions){
+      if(e.scheduleItemId == id && e.originalDate.isSameDay(originalDate)){
+        return e;
       }
     }
     return null;
@@ -194,7 +222,10 @@ class ScheduleService {
 
       for (var i = 0; i <= daysCovered; i++) {
         if (_weeklyRepeatOnDate(s, dayToCheck)) {
-          results.add(s);
+          ScheduleException? exception = _findException(s.id, dayToCheck);
+          if (exception == null || !exception.isCancelled) {
+            results.add(s);
+          }
           break;
         }
 

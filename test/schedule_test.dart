@@ -193,7 +193,7 @@ void main() {
     );
 
     service.addSchedule(math);
-    service.cancelWeeklyOccurrence('C4', cancelledMonday);
+    service.cancelWeeklyRepeatOnDate('C4', cancelledMonday);
 
     expect(service.getSchedulesForDate(firstMonday), contains(math));
     expect(service.getSchedulesForDate(cancelledMonday), isEmpty);
