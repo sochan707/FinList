@@ -5,17 +5,16 @@ class TaskGroupService {
   List<TaskGroup> groups = [];
   List<Task> tasks = [];
 
-  TaskGroupService({List<TaskGroup>? groups, List<Task>? tasks}) {
+  TaskGroupService({ List<TaskGroup>? groups, List<Task>? tasks,}) {
     if (groups != null) {
       this.groups = groups;
     }
-
     if (tasks != null) {
       this.tasks = tasks;
     }
   }
 
-  void createGroup({required String id, required String name}) {
+  void createGroup({ required String id, required String name,}) {
     if (_findGroupIndex(id) != -1) {
       throw Exception('Group $id already exists');
     }
@@ -26,18 +25,16 @@ class TaskGroupService {
       newGroups.add(group);
     }
 
-    newGroups.add(
-      TaskGroup(id: id, name: name.trim()),
-    );
+    newGroups.add( TaskGroup(id: id, name: name.trim()),);
 
     final newTasks = _copyTasks(tasks);
     _save(newGroups, newTasks);
   }
 
-  void renameGroup({required String id, required String name}) {
+  void renameGroup({ required String id,  required String name, }) {
     final index = _findGroupIndex(id);
 
-    if (index == -1) {
+    if (index < 0) {
       throw Exception('Group $id not found');
     }
 
@@ -47,23 +44,19 @@ class TaskGroupService {
       newGroups.add(group);
     }
 
-    newGroups[index] = TaskGroup(
-      id: id,
-      name: name.trim(),
-    );
+    newGroups[index] = TaskGroup( id: id, name: name.trim(),);
 
     final newTasks = _copyTasks(tasks);
     _save(newGroups, newTasks);
   }
 
-  void assignTaskToGroup({required String taskId, String? groupId}) {
+  void assignTaskToGroup({ required String taskId, String? groupId,}) {
     final taskIndex = _findTaskIndex(taskId);
 
-    if (taskIndex == -1) {
+    if (taskIndex < 0) {
       throw Exception('Task $taskId not found');
     }
-
-    if (groupId != null && _findGroupIndex(groupId) == -1) {
+    if (groupId != null && _findGroupIndex(groupId) < 0) {
       throw Exception('Group $groupId not found');
     }
 
@@ -72,7 +65,6 @@ class TaskGroupService {
     for (final group in groups) {
       newGroups.add(group);
     }
-
     final newTasks = <Task>[];
 
     for (final task in tasks) {
@@ -82,14 +74,13 @@ class TaskGroupService {
         newTasks.add(task);
       }
     }
-
     _save(newGroups, newTasks);
   }
 
   void deleteGroup(String id) {
     final groupIndex = _findGroupIndex(id);
 
-    if (groupIndex == -1) {
+    if (groupIndex < 0) {
       throw Exception('Group $id not found');
     }
 
@@ -110,7 +101,6 @@ class TaskGroupService {
         newTasks.add(task);
       }
     }
-
     _save(newGroups, newTasks);
   }
 
@@ -118,7 +108,6 @@ class TaskGroupService {
     for (int i = 0; i < groups.length; i++) {
       if (groups[i].id == id) return i;
     }
-
     return -1;
   }
 
@@ -126,7 +115,6 @@ class TaskGroupService {
     for (int i = 0; i < tasks.length; i++) {
       if (tasks[i].id == id) return i;
     }
-
     return -1;
   }
 
@@ -136,22 +124,20 @@ class TaskGroupService {
     for (final task in oldTasks) {
       newTasks.add(task);
     }
-
     return newTasks;
   }
 
-
-  Task _copyTask(Task task, String? groupId) { return Task(id: task.id, title: task.title, workDay: task.workDay, isCompleted: task.isCompleted, isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks, dueDate: task.dueDate, dueTime: task.dueTime, plannedTime: task.plannedTime, reminderAt: task.reminderAt, notes: task.notes, groupId: groupId, goalId: task.goalId, goalOrder: task.goalOrder, priority: task.priority); }
+  Task _copyTask(Task task, String? groupId) {
+    return Task(id: task.id,  title: task.title, workDay: task.workDay, isCompleted: task.isCompleted,isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks, dueDate: task.dueDate,dueTime: task.dueTime,plannedTime: task.plannedTime,reminderAt: task.reminderAt,notes: task.notes,groupId: groupId,goalId: task.goalId,goalOrder: task.goalOrder, priority: task.priority,);
+  }
   void _save(List<TaskGroup> newGroups, List<Task> newTasks) {
     for (int i = groups.length - 1; i >= 0; i--) {
       groups.removeAt(i);
     }
     groups.addAll(newGroups);
-
     for (int i = tasks.length - 1; i >= 0; i--) {
       tasks.removeAt(i);
     }
-
     tasks.addAll(newTasks);
   }
 }

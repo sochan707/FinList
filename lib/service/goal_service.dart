@@ -4,33 +4,18 @@ import '../model/task.dart';
 class GoalProgress {
   final int completedTasks;
   final int totalTasks;
-  final double percentage;
+  final double? percentage;
   final bool isComplete;
   final Task? nextTask;
 
   GoalProgress({ required this.completedTasks, required this.totalTasks, required this.percentage, required this.isComplete, required this.nextTask, });
 }
 
-class GoalDeletionChoices {
-  final String goalId;
-  List<String> taskIds = [];
-  List<String> taskIdsToKeep = [];
-
-  GoalDeletionChoices({ required this.goalId, required List<String> taskIds, required List<String> taskidsToKeep,}) {
-    for (final id in taskIds) {
-      this.taskIds.add(id);
-    }
-    for (final id in taskidsToKeep) {
-      taskIdsToKeep.add(id);
-    }
-  }
-}
-
 class GoalService {
   final List<Goal> goals = [];
   List<Task> tasks = [];
 
-  // Creates the service and uses the supplied task list when provided.
+  // Creates the service to manage gaol and task connected to them
   GoalService({ List<Task>? tasks,}) {
     if (tasks != null) {
       this.tasks = tasks;
@@ -53,7 +38,7 @@ class GoalService {
   void editGoal({required String id, required String title, String? description,}) {
     final index = _findGoalIndex(id);
 
-    if (index == -1) {
+    if (index < 0) {
       throw Exception('Goal $id not found');
     }
     goals[index] = Goal(id: id, title: title.trim(), description: description,);
@@ -77,17 +62,14 @@ class GoalService {
     return result;
   }
 
-  // Deletes a goal when it has no linked tasks.
+  // Deletes a goal and unlinks its tasks.
   bool deleteGoal(String id) {
-    if (_findGoalOrNull(id) == null) {
+    final goalIndex = _findGoalIndex(id);
+
+    if (goalIndex <0) {
       throw Exception('Goal $id not found');
     }
 
-    final linkedTasks = _tasksForGoal(id, tasks);
-
-    if (linkedTasks.isNotEmpty) {
-      return false;
-    }
     final newGoals = <Goal>[];
 
     for (final goal in goals) {
@@ -95,8 +77,17 @@ class GoalService {
         newGoals.add(goal);
       }
     }
-    _save(newGoals, _copyTasks(tasks));
-    return true;
+
+    final newTasks = _copyTasks(tasks);
+
+    for (int i = 0; i < newTasks.length; i++) {
+      if (newTasks[i].goalId == id) {
+        newTasks[i] = _copyTask(newTasks[i], goalId: null, goalOrder: null);
+      }
+    }
+
+    _save(newGoals, newTasks);
+    return true; // deletion success
   }
 
   // Links a task to a goal and sets its order.
@@ -106,17 +97,18 @@ class GoalService {
     }
     final taskIndex = _findTaskIndex(tasks, taskId);
 
-    if (taskIndex == -1) {
+    if (taskIndex <0 ) {
       throw Exception('Task $taskId not found');
     }
 
     final task = tasks[taskIndex];
-    if (task.goalId == goalId) return;
+
+    if (task.goalId == goalId) return; //advoid dublicate gaol
 
     final newTasks = _copyTasks(tasks);
     final newOrder = _tasksForGoal(goalId, newTasks).length;
 
-    newTasks[taskIndex] = _copyTask(task, goalId: goalId, goalOrder: newOrder);
+    newTasks[taskIndex] = _copyTask(task, goalId: goalId, goalOrder: newOrder); // new task go to the end
 
     final oldGoalId = task.goalId;
     if (oldGoalId != null) {
@@ -129,7 +121,7 @@ class GoalService {
   void unlinkTask({required String taskId}) {
     final taskIndex = _findTaskIndex(tasks, taskId);
 
-    if (taskIndex == -1) {
+    if (taskIndex < 0) {
       throw Exception('Task $taskId not found');
     }
     final task = tasks[taskIndex];
@@ -151,48 +143,6 @@ class GoalService {
     return result;
   }
 
-  // Moves a task to a different position within its goal.
-  void changeTaskOrder({ required String taskId,required int newOrder, }) {
-    final taskIndex = _findTaskIndex(tasks, taskId);
-
-    if (taskIndex == -1) {
-      throw Exception('Task $taskId not found');
-    }
-
-    final task = tasks[taskIndex];
-    final goalId = task.goalId;
-
-    if (goalId == null) {
-      throw Exception('Task is not linked to a goal');
-    }
-
-    final goalTasks = getTasksForGoal(goalId);
-
-    if (newOrder < 0 || newOrder >= goalTasks.length) {
-      throw Exception('Invalid task order');
-    }
-
-    int oldOrder = -1;
-    for (int i = 0; i < goalTasks.length; i++) {
-      if (goalTasks[i].id == taskId) {
-        oldOrder = i;
-      }
-    }
-
-    if (oldOrder == -1) {
-      throw Exception('Task $taskId not found in this goal');
-    }
-    final movingTask = goalTasks[oldOrder];
-
-    goalTasks.removeAt(oldOrder);
-    goalTasks.insert(newOrder, movingTask);
-
-    for (int order = 0; order < goalTasks.length; order++) {
-      final index = _findTaskIndex(tasks, goalTasks[order].id);
-
-      tasks[index] = _copyTask(goalTasks[order], goalId: goalId, goalOrder: order);
-    }
-  }
 
   // Returns the first unfinished task in a goal.
   Task? getUpNext(String goalId) {
@@ -217,65 +167,6 @@ class GoalService {
       }
     }
     return GoalProgress( completedTasks: completed, totalTasks: goalTasks.length, percentage: completed / goalTasks.length * 100, isComplete: completed == goalTasks.length,nextTask: getUpNext(goalId), );
-  }
-
-  // Makes the task choices for deleting a goal.
-  GoalDeletionChoices createDeletionChoices(String goalId) {
-    if (_findGoalOrNull(goalId) == null) {
-      throw Exception('Goal $goalId not found');
-    }
-
-    final taskIds = <String>[];
-    for (final task in tasks) {
-      if (task.goalId == goalId) {
-        taskIds.add(task.id);
-      }
-    }
-    return GoalDeletionChoices( goalId: goalId,taskIds: taskIds,taskidsToKeep: taskIds,);
-  }
-
-  // Deletes a goal using the selected task choices.
-  bool confirmDeleteGoal(GoalDeletionChoices choices) {
-    if (_findGoalOrNull(choices.goalId) == null) {
-      throw Exception('Goal ${choices.goalId} not found');
-    }
-
-    final currentTaskIds = <String>[];
-
-    for (final task in tasks) {
-      if (task.goalId == choices.goalId) {
-        currentTaskIds.add(task.id);
-      }
-    }
-
-    if (!_sameIds(currentTaskIds, choices.taskIds)) {
-      return false;
-    }
-    for (final taskId in choices.taskIdsToKeep) {
-      if (!_hasId(choices.taskIds, taskId)) {
-        throw ArgumentError('Invalid task selection');
-      }
-    }
-
-    final newGoals = <Goal>[];
-    for (final goal in goals) {
-      if (goal.id != choices.goalId) {
-        newGoals.add(goal);
-      }
-    }
-    final newTasks = <Task>[];
-
-    for (final task in tasks) {
-      if (task.goalId != choices.goalId) {
-        newTasks.add(task);
-      } else if (_hasId(choices.taskIdsToKeep, task.id)) {
-        newTasks.add(
-          _copyTask(task, goalId: null, goalOrder: null),
-        );
-      }
-    }
-    _save(newGoals, newTasks);
-    return true;
   }
 
   Goal? _findGoalOrNull(String id) {
@@ -328,22 +219,6 @@ class GoalService {
 
       taskList[index] = _copyTask( goalTasks[order], goalId: goalId,goalOrder: order);
     }
-  }
-
-  bool _sameIds(List<String> first, List<String> second) {
-    if (first.length != second.length) return false;
-
-    for (final id in first) {
-      if (!_hasId(second, id)) return false;
-    }
-    return true;
-  }
-
-  bool _hasId(Iterable<String> ids, String wantedId) {
-    for (final id in ids) {
-      if (id == wantedId) return true;
-    }
-    return false;
   }
 
   List<Goal> _copyGoals(List<Goal> oldGoals) {

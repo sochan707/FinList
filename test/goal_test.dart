@@ -154,7 +154,7 @@ void main() {
     expect(service.getGoalProgress('G01'), null);
   });
 
-  test('Cannot delete a goal that still has linked tasks', () {
+  test('Deleting a goal keeps its tasks and clears their links', () {
   final tasks = [
     Task(id: 'T01', title: 'Task 1', workDay: DateOnly(day: 19, month: 11, year: 2026), goalId: 'G01', goalOrder: 0),
   ];
@@ -163,49 +163,12 @@ void main() {
 
   final deleted = service.deleteGoal('G01');
 
-  expect(deleted, false);
-  expect(service.goals.length, 1);
-});
-
-test('Delete a goal keeps chosen tasks and deletes the others', () {
-  final tasks = [
-    Task(id: 'T01', title: 'Task 1', workDay: DateOnly(day: 19, month: 11, year: 2026), goalId: 'G01', goalOrder: 0),
-    Task(id: 'T02', title: 'Task 2', workDay: DateOnly(day: 19, month: 11, year: 2026), goalId: 'G01', goalOrder: 1),
-  ];
-  final service = GoalService(tasks: tasks);
-  service.createGoal(id: 'G01', title: 'Study');
-
-  final choices = service.createDeletionChoices('G01');
-  expect(choices.taskIdsToKeep, ['T01', 'T02']); // All start checked.
-
-  choices.taskIdsToKeep.remove('T02');
-  final deleted = service.confirmDeleteGoal(choices);
-
   expect(deleted, true);
-
   expect(service.goals.length, 0);
   expect(tasks.length, 1);
   expect(tasks.first.id, 'T01');
   expect(tasks.first.goalId, null);
   expect(tasks.first.goalOrder, null);
-});
-
-test('Old deletion choices are rejected when the goal tasks changed', () {
-  final tasks = [
-    Task(id: 'T01', title: 'Task 1', workDay: DateOnly(day: 19, month: 11, year: 2026), goalId: 'G01', goalOrder: 0),
-    Task(id: 'T02', title: 'Task 2', workDay: DateOnly(day: 19, month: 11, year: 2026)),
-  ];
-  final service = GoalService(tasks: tasks);
-  service.createGoal(id: 'G01', title: 'Study');
-
-  final choices = service.createDeletionChoices('G01');
-  service.linkTask(taskId: 'T02', goalId: 'G01');
-
-  final deleted = service.confirmDeleteGoal(choices);
-
-  expect(deleted, false);
-  expect(service.goals.length, 1);
-  expect(tasks.length, 2);
 });
 
 test('Linking a task to a different goal moves it', () {

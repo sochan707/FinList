@@ -152,7 +152,7 @@ void main() {
     expect(tasks.first.reminderAt, DateTime(2026, 11, 20, 8, 30));
   });
 
-  test('No move is saved before a replacement is chosen', () {
+  test('Cannot move a top-priority task to a full day', () {
     final tasks = [
       Task(id: 'A', title: 'A', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
       Task(id: 'B', title: 'B', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
@@ -162,91 +162,8 @@ void main() {
     final service = TaskService(tasks: tasks);
     final tuesday = DateOnly(day: 17, month: 11, year: 2026);
 
-    final choices = service.getMoveChoices(taskId: 'D', newWorkDay: tuesday);
-
-    expect(choices, isNotNull);
-    expect(choices!.markedTaskIds, {'A', 'B', 'C'});
     expect(
       () => service.moveTask(taskId: 'D', newWorkDay: tuesday),
-      throwsStateError,
-    );
-    expect(service.getTask('D')!.workDay.isSameDay(DateOnly(day: 16, month: 11, year: 2026)), true);
-  });
-
-  test('Cancel keeps dates, reminders, and marks unchanged', () {
-    final tasks = [
-      Task(id: 'A', title: 'A', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'B', title: 'B', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'C', title: 'C', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(
-        id: 'D',
-        title: 'D',
-        workDay: DateOnly(day: 16, month: 11, year: 2026),
-        isTopPriority: true,
-        reminderAt: DateTime(2026, 11, 16, 9, 0),
-      ),
-    ];
-    final service = TaskService(tasks: tasks);
-
-    // The screen asks for choices, then the user taps Cancel.
-    service.getMoveChoices(
-      taskId: 'D',
-      newWorkDay: DateOnly(day: 17, month: 11, year: 2026),
-    );
-
-    expect(service.getTask('D')!.workDay.isSameDay(DateOnly(day: 16, month: 11, year: 2026)), true);
-    expect(service.getTask('D')!.reminderAt, DateTime(2026, 11, 16, 9, 0));
-    expect(service.getTask('D')!.isTopPriority, true);
-    expect(service.getTask('A')!.isTopPriority, true);
-    expect(service.getTask('B')!.isTopPriority, true);
-    expect(service.getTask('C')!.isTopPriority, true);
-  });
-
-  test('Choose one to replace', () {
-    final tasks = [
-      Task(id: 'A', title: 'A', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'B', title: 'B', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'C', title: 'C', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'D', title: 'D', workDay: DateOnly(day: 16, month: 11, year: 2026), isTopPriority: true),
-    ];
-    final service = TaskService(tasks: tasks);
-    final tuesday = DateOnly(day: 17, month: 11, year: 2026);
-
-    final choices = service.getMoveChoices(taskId: 'D', newWorkDay: tuesday)!;
-    service.moveTaskWithReplacement(choices: choices, replaceTaskId: 'B');
-
-    expect(service.getTask('D')!.workDay.isSameDay(tuesday), true);
-    expect(service.getTask('D')!.isTopPriority, true);
-    expect(service.getTask('B')!.isTopPriority, false);
-
-    int markedOnTuesday = 0;
-    for (Task task in tasks) {
-      if (task.isTopPriority && task.workDay.isSameDay(tuesday)) {
-        markedOnTuesday++;
-      }
-    }
-    expect(markedOnTuesday, 3);
-  });
-
-  test('Old choices are rejected when the marked tasks changed', () {
-    final tasks = [
-      Task(id: 'A', title: 'A', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'B', title: 'B', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'C', title: 'C', workDay: DateOnly(day: 17, month: 11, year: 2026), isTopPriority: true),
-      Task(id: 'D', title: 'D', workDay: DateOnly(day: 16, month: 11, year: 2026), isTopPriority: true),
-    ];
-    final service = TaskService(tasks: tasks);
-
-    final choices = service.getMoveChoices(
-      taskId: 'D',
-      newWorkDay: DateOnly(day: 17, month: 11, year: 2026),
-    )!;
-
-    // Task A loses its mark after the choices were shown.
-    service.setTopPriority(taskId: 'A', isTopPriority: false);
-
-    expect(
-      () => service.moveTaskWithReplacement(choices: choices, replaceTaskId: 'B'),
       throwsStateError,
     );
     expect(service.getTask('D')!.workDay.isSameDay(DateOnly(day: 16, month: 11, year: 2026)), true);

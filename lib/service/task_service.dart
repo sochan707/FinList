@@ -3,14 +3,6 @@ import '../model/dateOnly.dart';
 import '../model/subTask.dart';
 import '../model/task.dart';
 
-class TaskMoveChoices {
-  final String taskId;
-  final DateOnly newWorkDay;
-  final Set<String> markedTaskIds;
-
-  TaskMoveChoices({required this.taskId, required this.newWorkDay, required this.markedTaskIds});
-}
-
 class TaskService {
   static const int maxTopTasksPerDay = 3;
 
@@ -44,7 +36,7 @@ class TaskService {
   Task? getTask(String id) {
     final index = _findTaskIndex(tasks, id);
 
-    if (index == -1) {
+    if (index < 0) {
       return null;
     }
 
@@ -117,31 +109,6 @@ class TaskService {
     _replaceTask(_copyTask(task, isTopPriority: isTopPriority));
   }
 
-  TaskMoveChoices? getMoveChoices({required String taskId, required DateOnly newWorkDay}) {
-    final task = _getTaskOrThrow(taskId);
-
-    if (!task.isTopPriority) {
-      return null;
-    }
-
-    if (task.workDay.isSameDay(newWorkDay)) {
-      return null;
-    }
-
-    final markedTasks = _markedTasksOnDay(newWorkDay, exceptTaskId: taskId);
-
-    if (markedTasks.length < maxTopTasksPerDay) {
-      return null;
-    }
-
-    final markedTaskIds = <String>[];
-
-    for (final markedTask in markedTasks) {
-      markedTaskIds.add(markedTask.id);
-    }
-    return TaskMoveChoices(taskId: taskId, newWorkDay: newWorkDay, markedTaskIds: markedTaskIds.toSet());
-  }
-
   void moveTask({required String taskId, required DateOnly newWorkDay}) {
     final task = _getTaskOrThrow(taskId);
 
@@ -157,46 +124,10 @@ class TaskService {
       final markedTasks = _markedTasksOnDay(newWorkDay, exceptTaskId: taskId);
 
       if (markedTasks.length >= maxTopTasksPerDay) {
-        throw StateError('The new day is full. Choose a marked task to replace.');
+        throw StateError('The new day already has the maximum number of marked tasks.');
       }
     }
     _replaceTask(_movedTask(task, newWorkDay));
-  }
-
-  void moveTaskWithReplacement({required TaskMoveChoices choices, required String replaceTaskId}) {
-    final task = _getTaskOrThrow(choices.taskId);
-
-    if (task.isCompleted) {
-      throw StateError('A completed task cannot be moved');
-    }
-
-    if (!_hasId(choices.markedTaskIds, replaceTaskId)) {
-      throw ArgumentError('Choose one of the marked tasks');
-    }
-
-    final currentMarkedTasks = _markedTasksOnDay(choices.newWorkDay, exceptTaskId: task.id);
-    final currentIds = <String>[];
-
-    for (final markedTask in currentMarkedTasks) {
-      currentIds.add(markedTask.id);
-    }
-
-    if (!task.isTopPriority || !_sameIds(currentIds, choices.markedTaskIds)) {
-      throw StateError('Marked tasks changed. Refresh the choices.');
-    }
-
-    final newTasks = _copyTasks(tasks);
-    final taskIndex = _findTaskIndex(newTasks, task.id);
-    newTasks[taskIndex] = _movedTask(task, choices.newWorkDay);
-
-    final replacedIndex = _findTaskIndex(newTasks, replaceTaskId);
-
-    if (replacedIndex == -1) {
-      throw StateError('The selected task no longer exists.');
-    }
-
-    newTasks[replacedIndex] = _copyTask(newTasks[replacedIndex], isTopPriority: false);
-    _saveTasks(newTasks);
   }
 
   void addSubTask({required String taskId, required String subTaskId, required String title}) {
@@ -235,19 +166,6 @@ class TaskService {
     _replaceTask(_copyTask(task, subTasks: subTasks));
   }
 
-  void changeSubTaskOrder({required String taskId, required String subTaskId, required int newOrder}) {
-    final task = _getTaskOrThrow(taskId);
-    final index = _subTaskIndex(task, subTaskId);
-
-    if (newOrder < 0 || newOrder >= task.subTasks.length) {
-      throw ArgumentError('Invalid sub-task order');
-    }
-
-    final subTasks = _copySubTasks(task.subTasks);
-    final movedSubTask = subTasks.removeAt(index);
-    subTasks.insert(newOrder, movedSubTask);
-    _replaceTask(_copyTask(task, subTasks: _renumberSubTasks(subTasks)));
-  }
 
   void deleteSubTask({required String taskId, required String subTaskId}) {
     final task = _getTaskOrThrow(taskId);
@@ -284,7 +202,7 @@ class TaskService {
   Task _getTaskOrThrow(String id) {
     final index = _findTaskIndex(tasks, id);
 
-    if (index == -1) {
+    if (index < 0) {
       throw Exception('Task $id not found');
     }
     return tasks[index];
@@ -363,30 +281,6 @@ class TaskService {
       final index = _findTaskIndex(taskList, goalTasks[order].id);
       taskList[index] = _copyTask(goalTasks[order], goalOrder: order);
     }
-  }
-
-  bool _sameIds(Iterable<String> first, Iterable<String> second) {
-    int firstLength = 0;
-    int secondLength = 0;
-
-    for (final id in first) {
-      firstLength++;
-
-      if (!_hasId(second, id)) { return false;}
-    }
-    for (final id in second) {
-      secondLength++;
-    }
-    return firstLength == secondLength;
-  }
-
-  bool _hasId(Iterable<String> ids, String wantedId) {
-    for (final id in ids) {
-      if (id == wantedId) {
-        return true;
-      }
-    }
-    return false;
   }
 
   List<Task> _copyTasks(List<Task> oldTasks) {
