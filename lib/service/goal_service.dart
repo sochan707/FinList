@@ -1,254 +1,210 @@
 import '../model/goal.dart';
-import '../model/goalProgress.dart';
 import '../model/task.dart';
 
 class GoalService {
   final List<Goal> goals = [];
   List<Task> tasks = [];
 
-  // Creates the service to manage gaol and task connected to them
-  GoalService({ List<Task>? tasks,}) {
+  // Use the same task list as TaskService so both services see task changes.
+  GoalService({List<Task>? tasks}) {
     if (tasks != null) {
       this.tasks = tasks;
     }
   }
 
-  // Creates a goal with its title and optional description.
-  void createGoal({required String id, required String title, String? description }) {
-    if (_findGoalOrNull(id) != null) {
+  void createGoal({
+    required String id,
+    required String title,
+    String? description,
+  }) {
+    if (_findGoalIndex(id) != -1) {
       throw Exception('Goal $id already exists');
     }
 
-    final newGoals = _copyGoals(goals);
-    newGoals.add(Goal(id: id, title: title.trim(), description: description), );
-
-    _save(newGoals, _copyTasks(tasks));
+    goals.add(Goal(id: id, title: title.trim(), description: description));
   }
 
-  // Updates an existing goal title and description.
-  void editGoal({required String id, required String title, String? description,}) {
+  void editGoal({
+    required String id,
+    required String title,
+    String? description,
+  }) {
     final index = _findGoalIndex(id);
-
     if (index == -1) {
       throw Exception('Goal $id not found');
     }
-    goals[index] = Goal(id: id, title: title.trim(), description: description,);
+
+    goals[index] = Goal(id: id, title: title.trim(), description: description);
   }
 
-  // Finds goals whose title or description matches the search text.
   List<Goal> searchGoals(String query) {
     final searchText = query.trim().toLowerCase();
-    final result = <Goal>[];
+    final results = <Goal>[];
 
     for (final goal in goals) {
+      final title = goal.title.toLowerCase();
       final description = (goal.description ?? '').toLowerCase();
 
-      final title = goal.title.toLowerCase();
-
-      if (searchText.isEmpty ||
-          title.contains(searchText) || description.contains(searchText)) {
-        result.add(goal);
+      if (title.contains(searchText) || description.contains(searchText)) {
+        results.add(goal);
       }
     }
-    return result;
+
+    return results;
   }
 
-  // Deletes a goal and unlinks its tasks.
+  // Remove only the goal. Keep its tasks and clear their goal links.
   bool deleteGoal(String id) {
     final goalIndex = _findGoalIndex(id);
-
     if (goalIndex == -1) {
       throw Exception('Goal $id not found');
     }
 
-    final newGoals = <Goal>[];
-
-    for (final goal in goals) {
-      if (goal.id != id) {
-        newGoals.add(goal);
+    for (int i = 0; i < tasks.length; i++) {
+      if (tasks[i].goalId == id) {
+        tasks[i] = tasks[i].copyWithGoal(goalId: null, taskOrderInGoal: null);
       }
     }
 
-    final newTasks = _copyTasks(tasks);
-
-    for (int i = 0; i < newTasks.length; i++) {
-      if (newTasks[i].goalId == id) {
-        newTasks[i] = _copyTask(newTasks[i], goalId: null, goalOrder: null);
-      }
-    }
-
-    _save(newGoals, newTasks);
-    return true; // deletion success
+    goals.removeAt(goalIndex);
+    return true;
   }
 
-  // Links a task to a goal and sets its order.
+  // Link an existing task. Newly linked tasks go at the end of the goal.
   void linkTask({required String taskId, required String goalId}) {
-    if (_findGoalOrNull(goalId) == null) {
+    if (_findGoalIndex(goalId) == -1) {
       throw Exception('Goal $goalId not found');
     }
-    final taskIndex = _findTaskIndex(tasks, taskId);
 
-    if (taskIndex == -1 ) {
-      throw Exception('Task $taskId not found');
-    }
-
-    final task = tasks[taskIndex];
-
-    if (task.goalId == goalId) return; //advoid dublicate gaol
-
-    final newTasks = _copyTasks(tasks);
-    final newOrder = _tasksForGoal(goalId, newTasks).length;
-
-    newTasks[taskIndex] = _copyTask(task, goalId: goalId, goalOrder: newOrder); // new task go to the end
-
-    final oldGoalId = task.goalId;
-    if (oldGoalId != null) {
-      _renumberGoal(newTasks, oldGoalId);
-    }
-    _save(_copyGoals(goals), newTasks);
-  }
-
-  // Removes a task link from its goal.
-  void unlinkTask({required String taskId}) {
-    final taskIndex = _findTaskIndex(tasks, taskId);
-
+    final taskIndex = _findTaskIndex(taskId);
     if (taskIndex == -1) {
       throw Exception('Task $taskId not found');
     }
+
     final task = tasks[taskIndex];
-    final goalId = task.goalId;
-
-    if (goalId == null) return;
-    final newTasks = _copyTasks(tasks);
-
-    newTasks[taskIndex] = _copyTask(task, goalId: null, goalOrder: null, );
-
-    _renumberGoal(newTasks, goalId);
-    _save(_copyGoals(goals), newTasks);
-  }
-
-  // Returns the tasks linked to a goal in their saved order.
-  List<Task> getTasksForGoal(String goalId) {
-    final result = _tasksForGoal(goalId, tasks);
-    _sortByGoalOrder(result);
-    return result;
-  }
-
-
-  // Returns the first unfinished task in a goal.
-  Task? getUpNext(String goalId) {
-    final goalTasks = getTasksForGoal(goalId);
-
-    for (final task in goalTasks) {
-      if (!task.isCompleted) return task;
+    if (task.goalId == goalId) {
+      return;
     }
-    return null;
+
+    final oldGoalId = task.goalId;
+    final newOrder = getTotalTaskCount(goalId);
+    tasks[taskIndex] = task.copyWithGoal(goalId: goalId, taskOrderInGoal: newOrder);
+
+    if (oldGoalId != null) {
+      _renumberGoal(oldGoalId);
+    }
   }
 
-  // Calculates a goal completion count and percentage.
-  GoalProgress? getGoalProgress(String goalId) {
-    final goalTasks = getTasksForGoal(goalId);
+  // Remove the goal link without deleting the task.
+  void unlinkTask({required String taskId}) {
+    final taskIndex = _findTaskIndex(taskId);
+    if (taskIndex == -1) {
+      throw Exception('Task $taskId not found');
+    }
 
-    if (goalTasks.isEmpty) return null;
+    final task = tasks[taskIndex];
+    final oldGoalId = task.goalId;
+    if (oldGoalId == null) {
+      return;
+    }
 
+    tasks[taskIndex] = task.copyWithGoal(goalId: null, taskOrderInGoal: null);
+    _renumberGoal(oldGoalId);
+  }
+
+  List<Task> getTasksForGoal(String goalId) {
+    final goalTasks = <Task>[];
+
+    for (final task in tasks) {
+      if (task.goalId == goalId) {
+        goalTasks.add(task);
+      }
+    }
+
+    goalTasks.sort((first, second) {
+      final firstOrder = first.taskOrderInGoal ?? 0;
+      final secondOrder = second.taskOrderInGoal ?? 0;
+      return firstOrder - secondOrder;
+    });
+
+    return goalTasks;
+  }
+
+  int getTotalTaskCount(String goalId) {
+    return getTasksForGoal(goalId).length;
+  }
+
+  int getCompletedTaskCount(String goalId) {
     int completed = 0;
-    for (final task in goalTasks) {
-      if (task.isCompleted) {
+
+    for (final task in tasks) {
+      if (task.goalId == goalId && task.isCompleted) {
         completed++;
       }
     }
-    return GoalProgress( completedTasks: completed, totalTasks: goalTasks.length, percentage: completed / goalTasks.length * 100, isComplete: completed == goalTasks.length,nextTask: getUpNext(goalId), );
+
+    return completed;
   }
 
-  Goal? _findGoalOrNull(String id) {
-    for (final goal in goals) {
-      if (goal.id == id) return goal;
+  // Calculate progress from the current tasks instead of saving it on Goal.
+  // An empty goal has no percentage.
+  double? getCompletionPercentage(String goalId) {
+    final total = getTotalTaskCount(goalId);
+    if (total == 0) {
+      return null;
     }
+
+    final completed = getCompletedTaskCount(goalId);
+    return completed / total * 100;
+  }
+
+  bool isGoalComplete(String goalId) {
+    final total = getTotalTaskCount(goalId);
+    if (total == 0) {
+      return false;
+    }
+
+    return getCompletedTaskCount(goalId) == total;
+  }
+
+  Task? getUpNext(String goalId) {
+    for (final task in getTasksForGoal(goalId)) {
+      if (!task.isCompleted) {
+        return task;
+      }
+    }
+
     return null;
   }
 
   int _findGoalIndex(String id) {
     for (int i = 0; i < goals.length; i++) {
-      if (goals[i].id == id) return i;
-    }
-    return -1;
-  }
-
-  int _findTaskIndex(List<Task> taskList, String id) {
-    for (int i = 0; i < taskList.length; i++) {
-      if (taskList[i].id == id) return i;
-    }
-    return -1;
-  }
-
-  List<Task> _tasksForGoal(String goalId, List<Task> taskList) {
-    final result = <Task>[];
-
-    for (final task in taskList) {
-      if (task.goalId == goalId) {
-        result.add(task);
+      if (goals[i].id == id) {
+        return i;
       }
     }
-    return result;
+
+    return -1;
   }
 
-  void _sortByGoalOrder(List<Task> goalTasks) {
-    goalTasks.sort((first, second) {
-      final firstOrder = first.goalOrder ?? 0;
-      final secondOrder = second.goalOrder ?? 0;
+  int _findTaskIndex(String id) {
+    for (int i = 0; i < tasks.length; i++) {
+      if (tasks[i].id == id) {
+        return i;
+      }
+    }
 
-      return firstOrder - secondOrder;
-    });
+    return -1;
   }
 
-  void _renumberGoal(List<Task> taskList, String goalId) {
-    final goalTasks = _tasksForGoal(goalId, taskList);
-    _sortByGoalOrder(goalTasks);
+  // Close any gaps in task order after a task is moved or unlinked.
+  void _renumberGoal(String goalId) {
+    final goalTasks = getTasksForGoal(goalId);
 
     for (int order = 0; order < goalTasks.length; order++) {
-      final index = _findTaskIndex(taskList, goalTasks[order].id);
-
-      taskList[index] = _copyTask( goalTasks[order], goalId: goalId,goalOrder: order);
+      final task = goalTasks[order];
+      final index = _findTaskIndex(task.id);
+      tasks[index] = task.copyWithGoal(goalId: goalId, taskOrderInGoal: order);
     }
-  }
-
-  List<Goal> _copyGoals(List<Goal> oldGoals) {
-    final newGoals = <Goal>[];
-
-    for (final goal in oldGoals) {
-      newGoals.add(goal);
-    }
-    return newGoals;
-  }
-
-  List<Task> _copyTasks(List<Task> oldTasks) {
-    final newTasks = <Task>[];
-
-    for (final task in oldTasks) {
-      newTasks.add(task);
-    }
-    return newTasks;
-  }
-
-  void _save(List<Goal> newGoals, List<Task> newTasks) {
-    for (int i = goals.length - 1; i >= 0; i--) {
-      goals.removeAt(i);
-    }
-    goals.addAll(newGoals);
-    for (int i = tasks.length - 1; i >= 0; i--) {
-      tasks.removeAt(i);
-    }
-    tasks.addAll(newTasks);
-  }
-
-  Task _copyTask(Task task, { String? goalId, int? goalOrder,}) {
-    return Task(id: task.id, title: task.title, workDay: task.workDay, isCompleted: task.isCompleted, isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks, reminderAt: task.reminderAt, notes: task.notes, groupId: task.groupId, goalId: goalId, goalOrder: goalOrder, priority: task.priority,);
   }
 }
-
-
-
-
-
-
-

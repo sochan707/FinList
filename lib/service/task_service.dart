@@ -284,14 +284,17 @@ class TaskService {
       }
     }
     goalTasks.sort((first, second) {
-      final firstOrder = first.goalOrder ?? 0;
-      final secondOrder = second.goalOrder ?? 0;
+      final firstOrder = first.taskOrderInGoal ?? 0;
+      final secondOrder = second.taskOrderInGoal ?? 0;
       return firstOrder - secondOrder;
     });
 
     for (int order = 0; order < goalTasks.length; order++) {
       final index = _findTaskIndex(taskList, goalTasks[order].id);
-      taskList[index] = _copyTask(goalTasks[order], goalOrder: order);
+      taskList[index] = goalTasks[order].copyWithGoal(
+        goalId: goalId,
+        taskOrderInGoal: order,
+      );
     }
   }
 
@@ -333,7 +336,7 @@ class TaskService {
   }
 
   // Copy a task and apply the provided field changes.
-  Task _copyTask(Task task, {String? title, DateOnly? workDay, bool? isCompleted, bool? isTopPriority, List<SubTask>? subTasks, DateTime? reminderAt, String? notes, int? goalOrder, TaskPriority? priority}) {
+  Task _copyTask(Task task, {String? title, DateOnly? workDay, bool? isCompleted, bool? isTopPriority, List<SubTask>? subTasks, DateTime? reminderAt, String? notes, TaskPriority? priority}) {
     String newTitle = task.title;
     DateOnly newWorkDay = task.workDay;
     bool newIsCompleted = task.isCompleted;
@@ -341,7 +344,6 @@ class TaskService {
     List<SubTask> newSubTasks = task.subTasks;
     DateTime? newReminderAt = task.reminderAt;
     String? newNotes = task.notes;
-    int? newGoalOrder = task.goalOrder;
     TaskPriority? newPriority = task.priority;
 
     if (title != null) { newTitle = title; }
@@ -351,9 +353,8 @@ class TaskService {
     if (subTasks != null) { newSubTasks = subTasks; }
     if (reminderAt != null) { newReminderAt = reminderAt; }
     if (notes != null) { newNotes = notes; }
-    if (goalOrder != null) { newGoalOrder = goalOrder; }
     if (priority != null) { newPriority = priority; }
 
-    return Task(id: task.id, title: newTitle, workDay: newWorkDay, isCompleted: newIsCompleted, isTopPriority: newIsTopPriority, rewardGranted: task.rewardGranted, subTasks: newSubTasks, reminderAt: newReminderAt, notes: newNotes, groupId: task.groupId, goalId: task.goalId, goalOrder: newGoalOrder, priority: newPriority);
+    return Task(id: task.id, title: newTitle, workDay: newWorkDay, isCompleted: newIsCompleted, isTopPriority: newIsTopPriority, rewardGranted: task.rewardGranted, subTasks: newSubTasks, reminderAt: newReminderAt, notes: newNotes, groupId: task.groupId, goalId: task.goalId, taskOrderInGoal: task.taskOrderInGoal, priority: newPriority);
   }
 }

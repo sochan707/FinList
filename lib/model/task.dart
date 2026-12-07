@@ -18,10 +18,43 @@ class Task {
 
   final String? notes;
   final String? groupId;
+
   final String? goalId;
-  final int? goalOrder;
+  final int? taskOrderInGoal;
 
   final TaskPriority? priority;
 
-  Task({required this.id, required this.title, required this.workDay, this.isCompleted = false, this.isTopPriority = false, this.rewardGranted = false, this.subTasks = const [], this.reminderAt, this.notes, this.groupId, this.goalId, this.goalOrder, this.priority,});
+  Task({
+    required this.id,
+    required this.title,
+    required this.workDay,
+    this.isCompleted = false,
+    this.isTopPriority = false,
+    this.rewardGranted = false,
+    this.subTasks = const [],
+    this.reminderAt,
+    this.notes,
+    this.groupId,
+    this.goalId,
+    this.taskOrderInGoal,
+    this.priority,
+  });
+
+  Task copyWithGoal({required String? goalId, required int? taskOrderInGoal}) {
+    return Task(
+      id: id,
+      title: title,
+      workDay: workDay,
+      isCompleted: isCompleted,
+      isTopPriority: isTopPriority,
+      rewardGranted: rewardGranted,
+      subTasks: subTasks,
+      reminderAt: reminderAt,
+      notes: notes,
+      groupId: groupId,
+      goalId: goalId,
+      taskOrderInGoal: taskOrderInGoal,
+      priority: priority,
+    );
+  }
 }

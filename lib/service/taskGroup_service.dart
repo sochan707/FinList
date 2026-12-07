@@ -128,7 +128,7 @@ class TaskGroupService {
   }
 
   Task _copyTask(Task task, String? groupId) {
-    return Task(id: task.id,  title: task.title, workDay: task.workDay, isCompleted: task.isCompleted,isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks,reminderAt: task.reminderAt,notes: task.notes,groupId: groupId,goalId: task.goalId,goalOrder: task.goalOrder, priority: task.priority,);
+    return Task(id: task.id,  title: task.title, workDay: task.workDay, isCompleted: task.isCompleted,isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks,reminderAt: task.reminderAt,notes: task.notes,groupId: groupId,goalId: task.goalId,taskOrderInGoal: task.taskOrderInGoal, priority: task.priority,);
   }
   void _save(List<TaskGroup> newGroups, List<Task> newTasks) {
     for (int i = groups.length - 1; i >= 0; i--) {

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import '../lib/service/taskGroup_service.dart';
-import '../lib/model/taskGroup.dart';
 import '../lib/model/task.dart';
 import '../lib/model/subTask.dart';
 import '../lib/model/dateOnly.dart';
