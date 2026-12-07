@@ -53,7 +53,7 @@ class ScheduleService {
       );
 
       // ! Cannot have repeatEndDate without repeatWeekly
-      if(schedule.repeatsWeekly == false){
+      if(schedule.isRepeatsWeekly == false){
         throw ArgumentError('Only weekly items can have a repeat end date');
       }
 
@@ -76,7 +76,7 @@ class ScheduleService {
       throw Exception("Schedule cannot be found!");
     }
 
-    if (schedule.repeatsWeekly) {
+    if (schedule.isRepeatsWeekly) {
       throw Exception('This method only deletes non-repeated schedules');
     }
 
@@ -90,7 +90,7 @@ class ScheduleService {
       throw Exception('Schedule cannot be found!');
     }
 
-    if (schedule.repeatsWeekly || updated.repeatsWeekly) {
+    if (schedule.isRepeatsWeekly || updated.isRepeatsWeekly) {
       throw Exception('This method only edits non-repeated schedules');
     }
 
@@ -100,11 +100,38 @@ class ScheduleService {
     _schedules[index] = updated;
   }
 
+  void editWeeklyRepeatOnDate(String scheduleItemId, DateOnly originalDate, ScheduleItem replacement) {
+    final schedule = _findSchedule(scheduleItemId);
+
+    if (schedule == null || !schedule.isRepeatsWeekly || !_weeklyRepeatOnDate(schedule, originalDate)) {
+      throw Exception('No weekly occurrence on this date');
+    }
+
+    if (replacement.isRepeatsWeekly) {
+      throw ArgumentError('A single-date replacement cannot repeat');
+    }
+
+    validateSchedule(replacement);
+
+    final edited = ScheduleException(
+      scheduleItemId: scheduleItemId,
+      originalDate: originalDate,
+      replacement: replacement,
+    );
+
+    final existing = _findException(scheduleItemId, originalDate);
+    if (existing == null) {
+      _exceptions.add(edited);
+    } else {
+      _exceptions[_exceptions.indexOf(existing)] = edited;
+    }
+  }
+
   void cancelWeeklyRepeatOnDate(String scheduleItemId, DateOnly originalDate) {
     ScheduleItem? schedule = _findSchedule(scheduleItemId);
     ScheduleException? exception = _findException(scheduleItemId, originalDate);
 
-    if (schedule == null || !schedule.repeatsWeekly || !_weeklyRepeatOnDate(schedule, originalDate)) {
+    if (schedule == null || !schedule.isRepeatsWeekly || !_weeklyRepeatOnDate(schedule, originalDate)) {
       throw Exception('No weekly occurrence on this date');
     }
 
@@ -141,7 +168,7 @@ class ScheduleService {
 
     // ! Find the non-repeated schedule of the requested day
     for(var s in _schedules){
-      if (s.repeatsWeekly) {
+      if (s.isRepeatsWeekly) {
         continue;
       }
 
@@ -168,7 +195,7 @@ class ScheduleService {
     final requestedDay = DateTime(date.year, date.month, date.day);
     final repeatEndDate = schedule.repeatEndDate;
 
-    if (!(schedule.repeatsWeekly)) {
+    if (!(schedule.isRepeatsWeekly)) {
       return false;
     }
 
@@ -200,9 +227,10 @@ class ScheduleService {
   List<ScheduleItem> getWeeklySchedulesOnDate(DateOnly date) {
     final List<ScheduleItem> results = [];
     final dateService = DateOnlyService();
+    final requestedDay = DateTime(date.year, date.month, date.day);
 
     for (var s in _schedules) {
-      if (!(s.repeatsWeekly)) continue;
+      if (!(s.isRepeatsWeekly)) continue;
 
       DateOnly dayToCheck = date;
 
@@ -223,13 +251,34 @@ class ScheduleService {
       for (var i = 0; i <= daysCovered; i++) {
         if (_weeklyRepeatOnDate(s, dayToCheck)) {
           ScheduleException? exception = _findException(s.id, dayToCheck);
-          if (exception == null || !exception.isCancelled) {
+          if (exception == null) {
             results.add(s);
           }
           break;
         }
 
         dayToCheck = dateService.addDays(dayToCheck, -1);
+      }
+    }
+
+    for (final exception in _exceptions) {
+      final replacement = exception.replacement;
+      if (replacement == null) continue;
+
+      final startDay = DateTime(
+        replacement.startDate.year,
+        replacement.startDate.month,
+        replacement.startDate.day,
+      );
+      final endDay = DateTime(
+        replacement.endDate.year,
+        replacement.endDate.month,
+        replacement.endDate.day,
+      );
+
+      if (!requestedDay.isBefore(startDay) &&
+          !requestedDay.isAfter(endDay)) {
+        results.add(replacement);
       }
     }
 
@@ -243,6 +292,4 @@ class ScheduleService {
 
     return results;
   }
-  
-
 }
