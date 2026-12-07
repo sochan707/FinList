@@ -3,11 +3,7 @@ import '../model/dateOnly.dart';
 
 class DateOnlyService {
   String showDate(DateOnly date) {
-    return date.day.toString() +
-        '/' +
-        date.month.toString() +
-        '/' +
-        date.year.toString();
+    return date.day.toString() + '/' + date.month.toString() + '/' + date.year.toString();
   }
 
   DateOnly addDays(DateOnly date, int days) {

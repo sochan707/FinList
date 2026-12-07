@@ -53,7 +53,6 @@ class GoalService {
     return results;
   }
 
-  // Remove only the goal. Keep its tasks and clear their goal links.
   bool deleteGoal(String id) {
     final goalIndex = _findGoalIndex(id);
     if (goalIndex == -1) {
