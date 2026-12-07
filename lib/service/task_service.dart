@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import '../model/dateOnly.dart';
 import '../model/subTask.dart';
 import '../model/task.dart';
@@ -9,55 +8,56 @@ class TaskService {
   // Pass the same task list to GoalService.
   List<Task> tasks = [];
 
+  // Start with the given task list, or an empty list.
   TaskService({List<Task>? tasks}) {
     if (tasks != null) {
       this.tasks = tasks;
     }
   }
 
-  void addTask({required String id, required String title, required DateOnly workDay, DateOnly? dueDate, TimeOfDay? dueTime, TimeOfDay? plannedTime, DateTime? reminderAt, String? notes}) {
+  // Create a task and add it to the task list.
+  void addTask({required String id, required String title, required DateOnly workDay, DateTime? reminderAt, String? notes}) {
     if (id.trim().isEmpty) {
       throw ArgumentError('Task ID cannot be empty');
     }
 
-    if (_findTaskIndex(tasks, id) != -1) {
+    if (_findTaskIndex(tasks, id) != -1 ) {
       throw Exception('Task $id already exists');
     }
 
-    final cleanTitle = _cleanTitle(title);
-    _checkDueTime(dueDate, dueTime);
+    final cleanTitle = validTitle(title);
     final newTasks = _copyTasks(tasks);
 
-    newTasks.add(Task(id: id, title: cleanTitle, workDay: workDay, dueDate: dueDate, dueTime: dueTime, plannedTime: plannedTime, reminderAt: reminderAt, notes: notes));
+    newTasks.add(Task(id: id, title: cleanTitle, workDay: workDay, reminderAt: reminderAt, notes: notes));
 
     _saveTasks(newTasks);
   }
 
+  // Find a task by its ID.
   Task? getTask(String id) {
     final index = _findTaskIndex(tasks, id);
 
-    if (index < 0) {
+    if (index == -1) {
       return null;
     }
 
     return tasks[index];
   }
 
-  void editTask({required String id, required String title, DateOnly? dueDate, TimeOfDay? dueTime, TimeOfDay? plannedTime, DateTime? reminderAt, String? notes, TaskPriority? priority}) {
+  // Update the task details.
+  void editTask({required String id, String? title, DateTime? reminderAt, String? notes, TaskPriority? priority}) {
     final task = _getTaskOrThrow(id);
-    final cleanTitle = _cleanTitle(title);
-    _checkDueTime(dueDate, dueTime);
+    String? cleanTitle;
 
-    final updated = _withDetails(task, title: cleanTitle, dueDate: dueDate, dueTime: dueTime, plannedTime: plannedTime, reminderAt: reminderAt, notes: notes, priority: priority);
+    if (title != null) {
+      cleanTitle = validTitle(title);
+    }
+
+    final updated = _copyTask(task, title: cleanTitle, reminderAt: reminderAt, notes: notes, priority: priority);
     _replaceTask(updated);
   }
 
-  void clearDueDate(String id) {
-    final task = _getTaskOrThrow(id);
-    final updated = _withDetails(task, title: task.title, dueDate: null, dueTime: null, plannedTime: task.plannedTime, reminderAt: task.reminderAt, notes: task.notes, priority: task.priority);
-    _replaceTask(updated);
-  }
-
+  // Delete a task and update linked goal order.
   void deleteTask(String id) {
     final task = _getTaskOrThrow(id);
     final newTasks = _copyTasks(tasks);
@@ -73,6 +73,7 @@ class TaskService {
     _saveTasks(newTasks);
   }
 
+  // Mark a task as completed.
   void completeTask(String id) {
     final task = _getTaskOrThrow(id);
 
@@ -83,7 +84,8 @@ class TaskService {
     _replaceTask(_copyTask(task, isCompleted: true));
   }
 
-  void reopenTask(String id) {
+  // Mark a completed task as incomplete.
+  void uncheckTask(String id) {
     final task = _getTaskOrThrow(id);
 
     if (!task.isCompleted) {
@@ -92,6 +94,7 @@ class TaskService {
     _replaceTask(_copyTask(task, isCompleted: false));
   }
 
+  // Set or remove the top-priority mark.
   void setTopPriority({required String taskId, required bool isTopPriority}) {
     final task = _getTaskOrThrow(taskId);
 
@@ -109,6 +112,7 @@ class TaskService {
     _replaceTask(_copyTask(task, isTopPriority: isTopPriority));
   }
 
+  // Move a task to another work day.
   void moveTask({required String taskId, required DateOnly newWorkDay}) {
     final task = _getTaskOrThrow(taskId);
 
@@ -130,9 +134,10 @@ class TaskService {
     _replaceTask(_movedTask(task, newWorkDay));
   }
 
+  // Add a subtask to a task.
   void addSubTask({required String taskId, required String subTaskId, required String title}) {
     final task = _getTaskOrThrow(taskId);
-    final cleanTitle = _cleanTitle(title);
+    final cleanTitle = validTitle(title);
 
     for (final subTask in task.subTasks) {
       if (subTask.id == subTaskId) {
@@ -145,9 +150,10 @@ class TaskService {
     _replaceTask(_copyTask(task, subTasks: subTasks));
   }
 
+  // Update a subtask title.
   void editSubTask({required String taskId, required String subTaskId, required String title}) {
     final task = _getTaskOrThrow(taskId);
-    final cleanTitle = _cleanTitle(title);
+    final cleanTitle = validTitle(title);
     final index = _subTaskIndex(task, subTaskId);
     final oldSubTask = task.subTasks[index];
     final subTasks = _copySubTasks(task.subTasks);
@@ -156,6 +162,7 @@ class TaskService {
     _replaceTask(_copyTask(task, subTasks: subTasks));
   }
 
+  // Mark a subtask completed or incomplete.
   void setSubTaskCompleted({required String taskId, required String subTaskId, required bool isCompleted}) {
     final task = _getTaskOrThrow(taskId);
     final index = _subTaskIndex(task, subTaskId);
@@ -167,6 +174,7 @@ class TaskService {
   }
 
 
+  // Delete a subtask and update the remaining order.
   void deleteSubTask({required String taskId, required String subTaskId}) {
     final task = _getTaskOrThrow(taskId);
     final index = _subTaskIndex(task, subTaskId);
@@ -175,7 +183,8 @@ class TaskService {
     _replaceTask(_copyTask(task, subTasks: _renumberSubTasks(subTasks)));
   }
 
-  String _cleanTitle(String title) {
+  // Return the trimmed title or reject it when it is empty.
+  String validTitle(String title) {
     final cleanTitle = title.trim();
 
     if (cleanTitle.isEmpty) {
@@ -184,12 +193,7 @@ class TaskService {
     return cleanTitle;
   }
 
-  void _checkDueTime(DateOnly? dueDate, TimeOfDay? dueTime) {
-    if (dueTime != null && dueDate == null) {
-      throw ArgumentError('A due time needs a due date');
-    }
-  }
-
+  // Find a task position in a list by ID.
   int _findTaskIndex(List<Task> taskList, String id) {
     for (int i = 0; i < taskList.length; i++) {
       if (taskList[i].id == id) {
@@ -199,15 +203,17 @@ class TaskService {
     return -1;
   }
 
+  // Find a task or report that it is missing.
   Task _getTaskOrThrow(String id) {
     final index = _findTaskIndex(tasks, id);
 
-    if (index < 0) {
+    if (index == -1) {
       throw Exception('Task $id not found');
     }
     return tasks[index];
   }
 
+  // Find a subtask position by ID.
   int _subTaskIndex(Task task, String subTaskId) {
     for (int i = 0; i < task.subTasks.length; i++) {
       if (task.subTasks[i].id == subTaskId) {
@@ -217,6 +223,7 @@ class TaskService {
     throw Exception('Sub-task $subTaskId not found');
   }
 
+  // Get top-priority tasks for a day.
   List<Task> _markedTasksOnDay(DateOnly day, {String? exceptTaskId}) {
     final result = <Task>[];
 
@@ -232,6 +239,7 @@ class TaskService {
     return result;
   }
 
+  // Copy a task with its new day and shifted reminder.
   Task _movedTask(Task task, DateOnly newDay) {
     final days = _daysBetween(task.workDay, newDay);
     DateTime? reminder;
@@ -244,15 +252,18 @@ class TaskService {
     return _copyTask(task, workDay: newDay, reminderAt: reminder);
   }
 
+  // Count the days between two dates.
   int _daysBetween(DateOnly from, DateOnly to) {
-    final start = DateTime.utc(from.year, from.month, from.day);
-    final end = DateTime.utc(to.year, to.month, to.day);
+    final start = DateTime(from.year, from.month, from.day);
+    final end = DateTime(to.year, to.month, to.day);
     return end.difference(start).inDays;
   }
+  // Move a reminder forward or backward by days.
   DateTime _shiftReminder(DateTime reminder, int days) {
     return DateTime(reminder.year, reminder.month, reminder.day + days, reminder.hour, reminder.minute, reminder.second);
   }
 
+  // Give subtasks consecutive order numbers.
   List<SubTask> _renumberSubTasks(List<SubTask> subTasks) {
     final result = <SubTask>[];
 
@@ -263,6 +274,7 @@ class TaskService {
     return result;
   }
 
+  // Give a goal linked tasks consecutive order numbers.
   void _renumberGoal(List<Task> taskList, String goalId) {
     final goalTasks = <Task>[];
 
@@ -283,6 +295,7 @@ class TaskService {
     }
   }
 
+  // Make a new list containing the same tasks.
   List<Task> _copyTasks(List<Task> oldTasks) {
     final newTasks = <Task>[];
 
@@ -292,6 +305,7 @@ class TaskService {
     return newTasks;
   }
 
+  // Make a new list containing the same subtasks.
   List<SubTask> _copySubTasks(List<SubTask> oldSubTasks) {
     final newSubTasks = <SubTask>[];
 
@@ -301,6 +315,7 @@ class TaskService {
     return newSubTasks;
   }
 
+  // Replace a task in the list and save the list.
   void _replaceTask(Task updated) {
     final newTasks = _copyTasks(tasks);
     final index = _findTaskIndex(newTasks, updated.id);
@@ -308,6 +323,7 @@ class TaskService {
     _saveTasks(newTasks);
   }
 
+  // Save the new task list into the shared list.
   void _saveTasks(List<Task> newTasks) {
     for (int i = tasks.length - 1; i >= 0; i--) {
       tasks.removeAt(i);
@@ -316,25 +332,28 @@ class TaskService {
     tasks.addAll(newTasks);
   }
 
-  Task _copyTask(Task task, {DateOnly? workDay, bool? isCompleted, bool? isTopPriority, List<SubTask>? subTasks, DateTime? reminderAt, int? goalOrder}) {
+  // Copy a task and apply the provided field changes.
+  Task _copyTask(Task task, {String? title, DateOnly? workDay, bool? isCompleted, bool? isTopPriority, List<SubTask>? subTasks, DateTime? reminderAt, String? notes, int? goalOrder, TaskPriority? priority}) {
+    String newTitle = task.title;
     DateOnly newWorkDay = task.workDay;
     bool newIsCompleted = task.isCompleted;
     bool newIsTopPriority = task.isTopPriority;
     List<SubTask> newSubTasks = task.subTasks;
     DateTime? newReminderAt = task.reminderAt;
+    String? newNotes = task.notes;
     int? newGoalOrder = task.goalOrder;
+    TaskPriority? newPriority = task.priority;
 
-    if (workDay != null) { newWorkDay = workDay;}
+    if (title != null) { newTitle = title; }
+    if (workDay != null) { newWorkDay = workDay; }
     if (isCompleted != null) { newIsCompleted = isCompleted; }
-    if (isTopPriority != null) { newIsTopPriority = isTopPriority;}
-    if (subTasks != null) {newSubTasks = subTasks;}
-    if (reminderAt != null) {newReminderAt = reminderAt;}
-    if (goalOrder != null) {newGoalOrder = goalOrder;}
+    if (isTopPriority != null) { newIsTopPriority = isTopPriority; }
+    if (subTasks != null) { newSubTasks = subTasks; }
+    if (reminderAt != null) { newReminderAt = reminderAt; }
+    if (notes != null) { newNotes = notes; }
+    if (goalOrder != null) { newGoalOrder = goalOrder; }
+    if (priority != null) { newPriority = priority; }
 
-    return Task(id: task.id, title: task.title, workDay: newWorkDay, isCompleted: newIsCompleted, isTopPriority: newIsTopPriority, rewardGranted: task.rewardGranted, subTasks: newSubTasks, dueDate: task.dueDate, dueTime: task.dueTime, plannedTime: task.plannedTime, reminderAt: newReminderAt, notes: task.notes, groupId: task.groupId, goalId: task.goalId, goalOrder: newGoalOrder, priority: task.priority);
-  }
-
-  Task _withDetails(Task task, {required String title, required DateOnly? dueDate, required TimeOfDay? dueTime, required TimeOfDay? plannedTime, required DateTime? reminderAt, required String? notes, required TaskPriority? priority}) {
-    return Task(id: task.id, title: title, workDay: task.workDay, isCompleted: task.isCompleted, isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks, dueDate: dueDate, dueTime: dueTime, plannedTime: plannedTime, reminderAt: reminderAt, notes: notes, groupId: task.groupId, goalId: task.goalId, goalOrder: task.goalOrder, priority: priority);
+    return Task(id: task.id, title: newTitle, workDay: newWorkDay, isCompleted: newIsCompleted, isTopPriority: newIsTopPriority, rewardGranted: task.rewardGranted, subTasks: newSubTasks, reminderAt: newReminderAt, notes: newNotes, groupId: task.groupId, goalId: task.goalId, goalOrder: newGoalOrder, priority: newPriority);
   }
 }

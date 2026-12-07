@@ -38,7 +38,7 @@ class GoalService {
   void editGoal({required String id, required String title, String? description,}) {
     final index = _findGoalIndex(id);
 
-    if (index < 0) {
+    if (index == -1) {
       throw Exception('Goal $id not found');
     }
     goals[index] = Goal(id: id, title: title.trim(), description: description,);
@@ -66,7 +66,7 @@ class GoalService {
   bool deleteGoal(String id) {
     final goalIndex = _findGoalIndex(id);
 
-    if (goalIndex <0) {
+    if (goalIndex == -1) {
       throw Exception('Goal $id not found');
     }
 
@@ -97,7 +97,7 @@ class GoalService {
     }
     final taskIndex = _findTaskIndex(tasks, taskId);
 
-    if (taskIndex <0 ) {
+    if (taskIndex == -1 ) {
       throw Exception('Task $taskId not found');
     }
 
@@ -121,7 +121,7 @@ class GoalService {
   void unlinkTask({required String taskId}) {
     final taskIndex = _findTaskIndex(tasks, taskId);
 
-    if (taskIndex < 0) {
+    if (taskIndex == -1) {
       throw Exception('Task $taskId not found');
     }
     final task = tasks[taskIndex];
@@ -251,7 +251,7 @@ class GoalService {
   }
 
   Task _copyTask(Task task, { String? goalId, int? goalOrder,}) {
-    return Task(id: task.id, title: task.title, workDay: task.workDay, isCompleted: task.isCompleted, isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks,dueDate: task.dueDate,  dueTime: task.dueTime, plannedTime: task.plannedTime, reminderAt: task.reminderAt, notes: task.notes, groupId: task.groupId, goalId: goalId, goalOrder: goalOrder, priority: task.priority,);
+    return Task(id: task.id, title: task.title, workDay: task.workDay, isCompleted: task.isCompleted, isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks, reminderAt: task.reminderAt, notes: task.notes, groupId: task.groupId, goalId: goalId, goalOrder: goalOrder, priority: task.priority,);
   }
 }
 

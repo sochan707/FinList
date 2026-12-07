@@ -9,17 +9,12 @@ class PlannerDay {
   final List<Task> tasks;
   final List<ScheduleItem> scheduleItems;
   final List<String> plannedTaskIds;
-  final List<String> dueTaskIds;
   final int completedCount;
 
-  PlannerDay({ required this.date, required this.tasks, required this.scheduleItems, required this.plannedTaskIds, required this.dueTaskIds, required this.completedCount,});
+  PlannerDay({ required this.date, required this.tasks, required this.scheduleItems, required this.plannedTaskIds, required this.completedCount,});
 
   int get plannedCount {
     return plannedTaskIds.length + scheduleItems.length;
-  }
-
-  int get dueCount {
-    return dueTaskIds.length;
   }
 
   bool isTaskPlanned(Task task) {
@@ -30,21 +25,10 @@ class PlannerDay {
     return false;
   }
 
-  bool isTaskDue(Task task) {
-    for (final id in dueTaskIds) {
-      if (id == task.id) return true;
-    }
-
-    return false;
-  }
-
   bool get hasPlanMark {
     return plannedTaskIds.isNotEmpty || scheduleItems.isNotEmpty;
   }
 
-  bool get hasDueMark {
-    return dueTaskIds.isNotEmpty;
-  }
 }
 
 class PlannerService {
@@ -59,18 +43,11 @@ class PlannerService {
   PlannerDay getDay(DateOnly date) {
     final dayTasks = <Task>[];
     final plannedTaskIds = <String>[];
-    final dueTaskIds = <String>[];
     var completedCount = 0;
 
     for (final task in tasks) {
       final plannedToday = task.workDay.isSameDay(date);
-      var dueToday = false;
-
-      if (task.dueDate != null) {
-        dueToday = task.dueDate!.isSameDay(date);
-      }
-
-      if (plannedToday || dueToday) {
+      if (plannedToday) {
         dayTasks.add(task);
       }
 
@@ -82,14 +59,11 @@ class PlannerService {
         plannedTaskIds.add(task.id);
       }
 
-      if (dueToday && !task.isCompleted) {
-        dueTaskIds.add(task.id);
-      }
     }
 
     final scheduleItems = scheduleService.getSchedulesForDate(date);
 
-    return PlannerDay( date: date,tasks: dayTasks, scheduleItems: scheduleItems, plannedTaskIds: plannedTaskIds,dueTaskIds: dueTaskIds,completedCount: completedCount, );
+    return PlannerDay( date: date,tasks: dayTasks, scheduleItems: scheduleItems, plannedTaskIds: plannedTaskIds,completedCount: completedCount, );
   }
 
   List<PlannerDay> getDays(DateOnly startDate, DateOnly endDate) {
@@ -106,32 +80,6 @@ class PlannerService {
     }
 
     return days;
-  }
-
-  List<Task> getUpcomingDeadlines({ required DateOnly fromDate, required int daysAhead,})
-   {
-    if (daysAhead < 0) {
-      throw ArgumentError('daysAhead cannot be negative');
-    }
-
-    final endDate = dateService.addDays(fromDate, daysAhead);
-    final result = <Task>[];
-
-    for (final task in tasks) {
-      if (task.isCompleted || task.dueDate == null) {
-        continue;
-      }
-
-      final dueDate = task.dueDate!;
-      final beforeStart = _isBefore(dueDate, fromDate);
-      final afterEnd = _isBefore(endDate, dueDate);
-
-      if (!beforeStart && !afterEnd) {
-        result.add(task);
-      }
-    }
-
-    return result;
   }
 
   bool _isBefore(DateOnly first, DateOnly second) {

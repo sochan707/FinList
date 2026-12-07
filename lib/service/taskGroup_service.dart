@@ -34,7 +34,7 @@ class TaskGroupService {
   void renameGroup({ required String id,  required String name, }) {
     final index = _findGroupIndex(id);
 
-    if (index < 0) {
+    if (index == -1) {
       throw Exception('Group $id not found');
     }
 
@@ -53,7 +53,7 @@ class TaskGroupService {
   void assignTaskToGroup({ required String taskId, String? groupId,}) {
     final taskIndex = _findTaskIndex(taskId);
 
-    if (taskIndex < 0) {
+    if (taskIndex == -1) {
       throw Exception('Task $taskId not found');
     }
     if (groupId != null && _findGroupIndex(groupId) < 0) {
@@ -80,7 +80,7 @@ class TaskGroupService {
   void deleteGroup(String id) {
     final groupIndex = _findGroupIndex(id);
 
-    if (groupIndex < 0) {
+    if (groupIndex == -1) {
       throw Exception('Group $id not found');
     }
 
@@ -128,7 +128,7 @@ class TaskGroupService {
   }
 
   Task _copyTask(Task task, String? groupId) {
-    return Task(id: task.id,  title: task.title, workDay: task.workDay, isCompleted: task.isCompleted,isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks, dueDate: task.dueDate,dueTime: task.dueTime,plannedTime: task.plannedTime,reminderAt: task.reminderAt,notes: task.notes,groupId: groupId,goalId: task.goalId,goalOrder: task.goalOrder, priority: task.priority,);
+    return Task(id: task.id,  title: task.title, workDay: task.workDay, isCompleted: task.isCompleted,isTopPriority: task.isTopPriority, rewardGranted: task.rewardGranted, subTasks: task.subTasks,reminderAt: task.reminderAt,notes: task.notes,groupId: groupId,goalId: task.goalId,goalOrder: task.goalOrder, priority: task.priority,);
   }
   void _save(List<TaskGroup> newGroups, List<Task> newTasks) {
     for (int i = groups.length - 1; i >= 0; i--) {

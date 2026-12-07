@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'dateOnly.dart';
 import 'subTask.dart';
 
@@ -15,9 +14,6 @@ class Task {
 
   final List<SubTask> subTasks;
 
-  final DateOnly? dueDate;
-  final TimeOfDay? dueTime;
-  final TimeOfDay? plannedTime;
   final DateTime? reminderAt;
 
   final String? notes;
@@ -27,5 +23,5 @@ class Task {
 
   final TaskPriority? priority;
 
-  Task({required this.id, required this.title, required this.workDay, this.isCompleted = false, this.isTopPriority = false, this.rewardGranted = false, this.subTasks = const [], this.dueDate, this.dueTime, this.plannedTime, this.reminderAt, this.notes, this.groupId, this.goalId, this.goalOrder, this.priority,});
+  Task({required this.id, required this.title, required this.workDay, this.isCompleted = false, this.isTopPriority = false, this.rewardGranted = false, this.subTasks = const [], this.reminderAt, this.notes, this.groupId, this.goalId, this.goalOrder, this.priority,});
 }

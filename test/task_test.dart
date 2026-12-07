@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../lib/service/task_service.dart';
 import '../lib/model/task.dart';
@@ -22,58 +21,16 @@ void main() {
     expect(service.tasks.first.rewardGranted, false);
     expect(service.tasks.first.priority, null);
     expect(service.tasks.first.subTasks.length, 0);
-    expect(service.tasks.first.dueDate, null);
-    expect(service.tasks.first.dueTime, null);
     expect(service.tasks.first.reminderAt, null);
     expect(service.tasks.first.notes, null);
   });
 
-  test('Cannot set a due time without a due date', () {
+  test('Moving a task shifts its reminder', () {
     final tasks = [
       Task(
         id: 'T01',
         title: 'Homework',
         workDay: DateOnly(day: 16, month: 11, year: 2026),
-      ),
-    ];
-    final service = TaskService(tasks: tasks);
-
-    expect(
-      () => service.editTask(
-        id: 'T01',
-        title: 'Homework',
-        dueTime: const TimeOfDay(hour: 17, minute: 0),
-      ),
-      throwsArgumentError,
-    );
-    expect(tasks.first.dueTime, null);
-  });
-
-  test('Clearing the due date also clears the due time', () {
-    final tasks = [
-      Task(
-        id: 'T01',
-        title: 'Homework',
-        workDay: DateOnly(day: 16, month: 11, year: 2026),
-        dueDate: DateOnly(day: 20, month: 11, year: 2026),
-        dueTime: const TimeOfDay(hour: 17, minute: 0),
-      ),
-    ];
-    final service = TaskService(tasks: tasks);
-
-    service.clearDueDate('T01');
-
-    expect(tasks.first.dueDate, null);
-    expect(tasks.first.dueTime, null);
-  });
-
-  test('Moving a task shifts its reminder and keeps the deadline', () {
-    final tasks = [
-      Task(
-        id: 'T01',
-        title: 'Homework',
-        workDay: DateOnly(day: 16, month: 11, year: 2026),
-        dueDate: DateOnly(day: 20, month: 11, year: 2026),
         reminderAt: DateTime(2026, 11, 17, 9, 0),
       ),
     ];
@@ -86,7 +43,6 @@ void main() {
 
     expect(tasks.first.workDay.isSameDay(DateOnly(day: 18, month: 11, year: 2026)), true);
     expect(tasks.first.reminderAt, DateTime(2026, 11, 19, 9, 0));
-    expect(tasks.first.dueDate!.isSameDay(DateOnly(day: 20, month: 11, year: 2026)), true);
   });
 
   test('Moving a task with no reminder does not create one', () {
@@ -132,7 +88,6 @@ void main() {
         id: 'T01',
         title: 'Homework',
         workDay: DateOnly(day: 16, month: 11, year: 2026),
-        dueDate: DateOnly(day: 20, month: 11, year: 2026),
         reminderAt: DateTime(2026, 11, 17, 9, 0),
       ),
     ];
@@ -145,7 +100,6 @@ void main() {
     service.editTask(
       id: 'T01',
       title: 'Homework',
-      dueDate: DateOnly(day: 20, month: 11, year: 2026),
       reminderAt: DateTime(2026, 11, 20, 8, 30),
     );
 

@@ -29,13 +29,12 @@ void main() {
     expect(result.completedCount, 1);
   });
 
-  test('shows a task once when it is planned and due on the same day', () {
+  test('shows a task on its planned day', () {
     final date = DateOnly(day: 16, month: 11, year: 2026);
     final task = Task(
       id: 'T1',
       title: 'Homework',
       workDay: date,
-      dueDate: date,
     );
 
     final planner = PlannerService(
@@ -48,16 +47,14 @@ void main() {
     expect(result.tasks.length, 1);
     expect(result.tasks.first.id, 'T1');
     expect(result.isTaskPlanned(task), true);
-    expect(result.isTaskDue(task), true);
   });
 
-  test('completed tasks stay visible without Plan or Due marks', () {
+  test('completed tasks stay visible without a Plan mark', () {
     final date = DateOnly(day: 16, month: 11, year: 2026);
     final task = Task(
       id: 'T1',
       title: 'Finished homework',
       workDay: date,
-      dueDate: date,
       isCompleted: true,
     );
 
@@ -70,9 +67,7 @@ void main() {
 
     expect(result.tasks.length, 1);
     expect(result.isTaskPlanned(task), false);
-    expect(result.isTaskDue(task), false);
     expect(result.plannedCount, 0);
-    expect(result.dueCount, 0);
     expect(result.completedCount, 1);
   });
 
@@ -121,34 +116,5 @@ void main() {
     expect(days.last.date.day, 18);
   });
 
-  test('returns incomplete tasks due within the selected range', () {
-    final tasks = [
-      Task(
-        id: 'T1',
-        title: 'Due soon',
-        workDay: DateOnly(day: 16, month: 11, year: 2026),
-        dueDate: DateOnly(day: 18, month: 11, year: 2026),
-      ),
-      Task(
-        id: 'T2',
-        title: 'Already done',
-        workDay: DateOnly(day: 16, month: 11, year: 2026),
-        dueDate: DateOnly(day: 17, month: 11, year: 2026),
-        isCompleted: true,
-      ),
-    ];
 
-    final planner = PlannerService(
-      tasks: tasks,
-      scheduleService: ScheduleService(),
-    );
-
-    final result = planner.getUpcomingDeadlines(
-      fromDate: DateOnly(day: 16, month: 11, year: 2026),
-      daysAhead: 3,
-    );
-
-    expect(result.length, 1);
-    expect(result.first.id, 'T1');
-  });
 }
