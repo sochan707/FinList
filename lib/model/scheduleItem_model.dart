@@ -12,7 +12,7 @@ class ScheduleItem {
   final DateOnly endDate;
 
   final TimeOfDay startTime;
-  final bool repeatsWeekly;
+  final bool isRepeatsWeekly;
   
   final TimeOfDay endTime;
   final DateOnly? repeatEndDate;
@@ -20,5 +20,5 @@ class ScheduleItem {
   final String? place;
   final String? notes;
 
-  ScheduleItem({required this.id, required this.title, required this.scheduleType, required this.startDate, required this.endDate, required this.startTime, required this.endTime, this.repeatsWeekly = false, this.repeatEndDate, this.place, this.notes});
+  ScheduleItem({required this.id, required this.title, required this.scheduleType, required this.startDate, required this.endDate, required this.startTime, required this.endTime, this.isRepeatsWeekly = false, this.repeatEndDate, this.place, this.notes});
 }

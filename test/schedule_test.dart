@@ -16,7 +16,7 @@ void main() {
       endDate: DateOnly(day: 16, month: 11, year: 2026),
       startTime: const TimeOfDay(hour: 9, minute: 0),
       endTime: const TimeOfDay(hour: 10, minute: 0),
-      repeatsWeekly: true,
+      isRepeatsWeekly: true,
       repeatEndDate: DateOnly(day: 23, month: 11, year: 2026),
     );
 
@@ -58,7 +58,7 @@ void main() {
       endDate: DateOnly(day: 21, month: 11, year: 2026),
       startTime: const TimeOfDay(hour: 22, minute: 0),
       endTime: const TimeOfDay(hour: 2, minute: 0),
-      repeatsWeekly: true,
+      isRepeatsWeekly: true,
     );
 
     service.addSchedule(shift);
@@ -104,7 +104,7 @@ void main() {
       endDate: friday,
       startTime: const TimeOfDay(hour: 9, minute: 0),
       endTime: const TimeOfDay(hour: 17, minute: 0),
-      repeatsWeekly: true,
+      isRepeatsWeekly: true,
     );
 
     service.addSchedule(shift);
@@ -189,14 +189,79 @@ void main() {
       endDate: firstMonday,
       startTime: const TimeOfDay(hour: 9, minute: 0),
       endTime: const TimeOfDay(hour: 10, minute: 0),
-      repeatsWeekly: true,
+      isRepeatsWeekly: true,
     );
 
     service.addSchedule(math);
-    service.cancelWeeklyOccurrence('C4', cancelledMonday);
+    service.cancelWeeklyRepeatOnDate('C4', cancelledMonday);
 
     expect(service.getSchedulesForDate(firstMonday), contains(math));
     expect(service.getSchedulesForDate(cancelledMonday), isEmpty);
     expect(service.getSchedulesForDate(nextMonday), contains(math));
+  });
+
+  test('cancelling a weekly overnight shift hides both days', () {
+    final service = ScheduleService();
+    final friday = DateOnly(day: 20, month: 11, year: 2026);
+    final saturday = DateOnly(day: 21, month: 11, year: 2026);
+
+    final shift = ScheduleItem(
+      id: 'W5',
+      title: 'Night shift',
+      scheduleType: ScheduleType.workShift,
+      startDate: friday,
+      endDate: saturday,
+      startTime: const TimeOfDay(hour: 22, minute: 0),
+      endTime: const TimeOfDay(hour: 2, minute: 0),
+      isRepeatsWeekly: true,
+    );
+
+    service.addSchedule(shift);
+    service.cancelWeeklyRepeatOnDate('W5', friday);
+
+    expect(service.getSchedulesForDate(friday), isEmpty);
+    expect(service.getSchedulesForDate(saturday), isEmpty);
+  });
+
+  test('moving one weekly class keeps the other weeks', () {
+  final service = ScheduleService();
+  final firstMonday = DateOnly(day: 16, month: 11, year: 2026);
+  final movedMonday = DateOnly(day: 23, month: 11, year: 2026);
+  final tuesday = DateOnly(day: 24, month: 11, year: 2026);
+  final nextMonday = DateOnly(day: 30, month: 11, year: 2026);
+
+  final math = ScheduleItem(
+    id: 'C5',
+    title: 'Math',
+    scheduleType: ScheduleType.classSession,
+    startDate: firstMonday,
+    endDate: firstMonday,
+    startTime: const TimeOfDay(hour: 9, minute: 0),
+    endTime: const TimeOfDay(hour: 10, minute: 0),
+    isRepeatsWeekly: true,
+  );
+
+  final replacement = ScheduleItem(
+    id: 'C5-23',
+    title: 'Math moved',
+    scheduleType: ScheduleType.classSession,
+    startDate: tuesday,
+    endDate: tuesday,
+    startTime: const TimeOfDay(hour: 11, minute: 0),
+    endTime: const TimeOfDay(hour: 12, minute: 0),
+  );
+
+  service.addSchedule(math);
+  service.editWeeklyRepeatOnDate('C5', movedMonday, replacement);
+
+  expect(service.getSchedulesForDate(movedMonday), isEmpty);
+  expect(service.getSchedulesForDate(tuesday), [replacement]);
+  expect(service.getSchedulesForDate(nextMonday), [math]);
+
+  service.cancelWeeklyRepeatOnDate('C5', movedMonday);
+
+  expect(service.getSchedulesForDate(movedMonday), isEmpty);
+  expect(service.getSchedulesForDate(tuesday), isEmpty);
+  expect(service.getSchedulesForDate(nextMonday), [math]);
   });
 }
