@@ -7,7 +7,7 @@ class TaskService {
   final List<Task> tasks = [];
 
   Task? getTask(String taskId) {
-    for (final task in tasks) {
+    for (Task task in tasks) {
       if (task.id == taskId) {
         return task;
       }
