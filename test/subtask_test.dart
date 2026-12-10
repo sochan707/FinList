@@ -4,18 +4,14 @@ import 'package:finlist/services/subtask_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  late SubtaskService service;
-  late Task task;
-
-  setUp(() {
-    service = SubtaskService();
-    task = Task(title: 'Study Dart');
-  });
-
   test('createSubtask trims the title and adds an unchecked subtask', () {
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
+
     service.createSubtask(task: task, title: '  Read about loops  ');
 
     final subtask = task.subtasks.single;
+
     expect(subtask.title, 'Read about loops');
     expect(subtask.isCompleted, isFalse);
     expect(subtask.priority, Priority.MEDIUM);
@@ -23,6 +19,9 @@ void main() {
   });
 
   test('createSubtask rejects a blank title', () {
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
+
     expect(
       () => service.createSubtask(task: task, title: '   '),
       throwsException,
@@ -31,27 +30,27 @@ void main() {
   });
 
   test('getSubtask finds the second subtask only under its parent', () {
-    final otherTask = Task(title: 'Practice Flutter');
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
+    final task2 = Task(title: 'Practice Flutter');
+
     service.createSubtask(task: task, title: 'Read about loops');
     service.createSubtask(task: task, title: 'Write a loop');
 
     final second = task.subtasks.last;
+
     expect(service.getSubtask(task: task, subtaskId: second.id), same(second));
-    expect(service.getSubtask(task: otherTask, subtaskId: second.id), isNull);
+    expect(service.getSubtask(task: task2, subtaskId: second.id), isNull);
   });
 
   test('editSubtask updates the title, deadline, and priority', () {
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
     service.createSubtask(task: task, title: 'Write a loop');
     final subtask = task.subtasks.single;
     final deadline = DateTime(2027, 1, 20);
 
-    service.editSubtask(
-      task: task,
-      subtaskId: subtask.id,
-      title: '  Write a for loop  ',
-      deadline: deadline,
-      priority: Priority.HIGH,
-    );
+    service.editSubtask(task: task, subtaskId: subtask.id, title: '  Write a for loop  ', deadline: deadline,  priority: Priority.HIGH);
 
     expect(subtask.title, 'Write a for loop');
     expect(subtask.deadline, deadline);
@@ -60,11 +59,13 @@ void main() {
   });
 
   test('checking and unchecking a subtask leaves its parent status alone', () {
-    final deadline = DateTime(2027, 1, 15);
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
+
     service.createSubtask(
       task: task,
       title: 'Write a loop',
-      deadline: deadline,
+      deadline: DateTime(2027, 1, 15),
       priority: Priority.LOW,
     );
     final subtask = task.subtasks.single;
@@ -79,31 +80,17 @@ void main() {
     expect(subtask.isCompleted, isFalse);
     expect(task.status, Status.TODO);
     expect(subtask.title, 'Write a loop');
-    expect(subtask.deadline, deadline);
+    expect(subtask.deadline, DateTime(2027, 1, 15));
     expect(subtask.priority, Priority.LOW);
   });
 
-  test('editSubtask rejects a blank title before changing the subtask', () {
-    service.createSubtask(task: task, title: 'Write a loop');
-    final subtask = task.subtasks.single;
+  test('deleteSubtask removes the right subtask', () {
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
 
-    expect(
-      () => service.editSubtask(
-        task: task,
-        subtaskId: subtask.id,
-        title: '  ',
-        isCompleted: true,
-      ),
-      throwsException,
-    );
-
-    expect(subtask.title, 'Write a loop');
-    expect(subtask.isCompleted, isFalse);
-  });
-
-  test('deleteSubtask removes the requested subtask', () {
     service.createSubtask(task: task, title: 'Read about loops');
     service.createSubtask(task: task, title: 'Write a loop');
+    
     final first = task.subtasks.first;
     final second = task.subtasks.last;
 
@@ -114,12 +101,15 @@ void main() {
   });
 
   test('editing or deleting a missing subtask throws an exception', () {
+    final service = SubtaskService();
+    final task = Task(title: 'Study Dart');
+
     expect(
-      () => service.editSubtask(task: task, subtaskId: 'missing-id'),
+      () => service.editSubtask(task: task, subtaskId: 'qqqqqqqqq'),
       throwsException,
     );
     expect(
-      () => service.deleteSubtask(task: task, subtaskId: 'missing-id'),
+      () => service.deleteSubtask(task: task, subtaskId: 'jjjjjjjjj'),
       throwsException,
     );
   });

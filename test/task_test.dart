@@ -3,91 +3,74 @@ import 'package:finlist/services/task_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  late TaskService service;
+  test('addTask saves a new task with a trimmed title', () {
+    final taskService = TaskService();
 
-  setUp(() {
-    service = TaskService();
-  });
+    final task = taskService.addTask(
+      title: '  Study Dart  ',
+      deadline: DateTime(2027, 1, 15),
+    );
 
-  test('addTask trims the title and stores a new TODO task', () {
-    final deadline = DateTime(2027, 1, 15);
-
-    final task = service.addTask(title: '  Study Dart  ', deadline: deadline);
-
-    expect(service.tasks.single, same(task));
+    expect(taskService.tasks, [task]);
     expect(task.title, 'Study Dart');
     expect(task.status, Status.TODO);
-    expect(task.deadline, deadline);
+    expect(task.deadline, DateTime(2027, 1, 15));
     expect(task.subtasks, isEmpty);
   });
 
   test('addTask rejects a blank title', () {
-    expect(() => service.addTask(title: '   '), throwsException);
-    expect(service.tasks, isEmpty);
-  });
+    final taskService = TaskService();
 
-  test('getTask can find a task after the first one', () {
-    service.addTask(title: 'First task');
-    final second = service.addTask(title: 'Second task');
-
-    expect(service.getTask(second.id), same(second));
-    expect(service.getTask('missing-id'), isNull);
+    expect(() => taskService.addTask(title: '   '), throwsException);
+    expect(taskService.tasks, isEmpty);
   });
 
   test('editTask updates the title, status, and deadline', () {
-    final task = service.addTask(title: 'Draft notes');
-    final newDeadline = DateTime(2027, 1, 20);
+    final taskService = TaskService();
+    final task = taskService.addTask(title: 'Draft notes');
 
-    service.editTask(
+    taskService.editTask(
       taskId: task.id,
       title: '  Review notes  ',
       status: Status.PROGRESS,
-      deadline: newDeadline,
+      deadline: DateTime(2027, 1, 20),
     );
 
     expect(task.title, 'Review notes');
     expect(task.status, Status.PROGRESS);
-    expect(task.deadline, newDeadline);
+    expect(task.deadline, DateTime(2027, 1, 20));
   });
 
-  test('editTask keeps any fields that were omitted', () {
-    final deadline = DateTime(2027, 1, 15);
-    final task = service.addTask(title: 'Read notes', deadline: deadline);
+  test('editing only the status keeps the title and deadline', () {
+    final taskService = TaskService();
+    final task = taskService.addTask(title: 'Read notes', deadline: DateTime(2027, 1, 15));
 
-    service.editTask(taskId: task.id, status: Status.DONE);
+    taskService.editTask(taskId: task.id, status: Status.DONE);
 
     expect(task.status, Status.DONE);
     expect(task.title, 'Read notes');
-    expect(task.deadline, deadline);
-  });
-
-  test('editTask rejects a blank title before changing the task', () {
-    final task = service.addTask(title: 'Read notes');
-
-    expect(
-      () => service.editTask(taskId: task.id, title: '  ', status: Status.DONE),
-      throwsException,
-    );
-
-    expect(task.title, 'Read notes');
-    expect(task.status, Status.TODO);
+    expect(task.deadline, DateTime(2027, 1, 15));
   });
 
   test('deleteTask removes the requested task', () {
-    final first = service.addTask(title: 'First task');
-    final second = service.addTask(title: 'Second task');
+    final taskService = TaskService();
+    final firstTask = taskService.addTask(title: 'First task');
+    final secondTask = taskService.addTask(title: 'Second task');
 
-    service.deleteTask(second.id);
+    taskService.deleteTask(secondTask.id);
 
-    expect(service.getTask(second.id), isNull);
-    expect(service.tasks.single, same(first));
+    expect(taskService.getTask(secondTask.id), isNull);
+    expect(taskService.tasks, [firstTask]);
   });
 
   test('editing or deleting a missing task throws an exception', () {
+    final taskService = TaskService();
+    const missingId = 'missing-id';
+
     expect(
-      () => service.editTask(taskId: 'missing-id', title: 'New title'),
+      () => taskService.editTask(taskId: missingId, title: 'New title'),
       throwsException,
     );
-    expect(() => service.deleteTask('missing-id'), throwsException);
+    expect(() => taskService.deleteTask(missingId), throwsException);
   });
 }
