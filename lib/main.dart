@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import './screens/task_screen.dart';
+import './finlish_screen.dart';
 
 void main() {
   runApp(
     MaterialApp(
-      home: TaskScreen(),
+      home: FinlishScreen(),
     )
   );
 }
