@@ -12,7 +12,7 @@ class SubtaskCard extends StatelessWidget {
 
     if (subtask == null) {
       return Container(
-        width: double.infinity, height: 60,
+        width: double.infinity, height: 80,
         decoration: BoxDecoration( color: AppTheme.taskCardColor, borderRadius: BorderRadius.circular(14),
         ),
         alignment: Alignment.center,

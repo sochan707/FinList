@@ -79,7 +79,7 @@ class _TaskScreenState extends State<TaskScreen> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 12,
                   mainAxisSpacing: 12,
-                  childAspectRatio: 1.3,
+                  childAspectRatio: 1.5,
                   children: [
                     for (Task task in tasks) TaskCard(task: task),
                   ],
