@@ -17,6 +17,24 @@ class TaskScreen extends StatefulWidget {
 
 class _TaskScreenState extends State<TaskScreen> {
   final TaskService taskService = TaskService();
+  final List<String> pinnedTaskIds = [];
+
+  void onDeleteTask(String taskId){
+    setState(() {
+      taskService.deleteTask(taskId);
+      pinnedTaskIds.remove(taskId);
+    });
+  }
+
+  void onPinTask(String taskId){
+    setState(() {
+      if(pinnedTaskIds.contains(taskId)){
+        pinnedTaskIds.remove(taskId);
+      }else{
+        pinnedTaskIds.add(taskId);
+      }
+    });
+  }
 
   Future<void> onAddTask() async {
     final newTask = await Navigator.push<Task>(
@@ -81,7 +99,13 @@ class _TaskScreenState extends State<TaskScreen> {
                   mainAxisSpacing: 12,
                   childAspectRatio: 1.5,
                   children: [
-                    for (Task task in tasks) TaskCard(task: task),
+                    for (Task task in tasks) 
+                    TaskCard(
+                      task:task,
+                      isPinned: pinnedTaskIds.contains(task.id),
+                      onDelete: () => onDeleteTask(task.id),
+                      onPin: () => onPinTask(task.id),
+                    )
                   ],
                 ),
               ),

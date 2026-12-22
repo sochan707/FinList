@@ -4,9 +4,20 @@ import '../theme/app_theme.dart';
 
 class TaskCard extends StatelessWidget {
   final Task? task;
+  final bool isPinned;
+  final VoidCallback? onDelete;
+  final VoidCallback? onPin;
 
-  const TaskCard({super.key, this.task,});
+  const TaskCard({super.key, this.task, this.isPinned = false, this.onPin, this.onDelete});
 
+  void handleMenu(String value){
+    if(value == 'delete' && onDelete != null){
+      onDelete!();
+    }
+    if(value == 'pin' && onPin != null){
+      onPin!();
+    }
+  }
   @override
   Widget build(BuildContext context) {
     // TODO: implement build
@@ -27,9 +38,16 @@ class TaskCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // subtask on the right
-          Align(alignment: Alignment.topRight,
-          child: Text('${task!.subtasks.length} subtasks', style: const TextStyle(fontSize: 10, color: AppTheme.textColor),), 
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if(isPinned)
+              const Icon(Icons.push_pin, size: 16, color: AppTheme.titleColor )
+              else
+              const SizedBox(),
+
+              Text('${task!.subtasks.length} subtasks', style: const TextStyle(fontSize: 12, color: AppTheme.textColor),),
+            ],
           ),
 
           // name of task 
@@ -41,13 +59,38 @@ class TaskCard extends StatelessWidget {
           // menu button 
           Align(
             alignment: Alignment.bottomRight,
-            child: IconButton(onPressed: () {}, icon: const Icon(Icons.more_horiz, size: 18, color: AppTheme.titleColor,),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white,
-              minimumSize: const Size(28, 28),
-              padding: EdgeInsets.zero,
-            ),
-            ),
+            child: PopupMenuButton<String>(
+              color: Colors.grey.shade50, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppTheme.textColor),
+              ),
+              onSelected: handleMenu,
+              itemBuilder: (context) => [
+                const PopupMenuItem(value: 'delete', 
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, size: 18, color: AppTheme.titleColor),
+                    SizedBox(width: 8,),
+                    Text('Delete', style: TextStyle(color: AppTheme.titleColor),),
+                  ],
+                ),
+                ),
+                PopupMenuItem(value: 'pin',
+                child: Row(
+                  children: [
+                    const Icon(Icons.push_pin_outlined, size: 18, color: AppTheme.titleColor),
+                    const SizedBox(width: 6,),
+                    Text(isPinned? 'Unpin': 'Pin', 
+                    style : const TextStyle(color: AppTheme.titleColor),
+                    ),
+                  ],
+                ),)
+              ],
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Icon(Icons.more_horiz, size: 18, color: AppTheme.titleColor),
+              ),
+              ),
           ),
         ],
       ),
