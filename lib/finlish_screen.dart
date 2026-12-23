@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 
 class FinlishScreen extends StatefulWidget {
-  FinlishScreen({super.key});
+  const FinlishScreen({super.key});
 
   @override
   State<FinlishScreen> createState() => _FinlishScreenState();

@@ -23,6 +23,8 @@ class NoteService {
     if (noteTitle != null || content.trim().isNotEmpty) {
       Note note = Note(title: noteTitle, content: content);
       notes.add(note);
+    } else {
+      throw Exception("Note title cannot be empty");
     }
   }
 
