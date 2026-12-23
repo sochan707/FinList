@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../services/note_service.dart';
-import '../widgets/NoteWidget.dart';
+import '../../services/note_service.dart';
+import '../../widgets/NoteWidget.dart';
 
 class NoteScreen extends StatefulWidget {
   const NoteScreen({super.key});
@@ -27,7 +27,7 @@ class _NoteScreenState extends State<NoteScreen> {
               "Notes",
               style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
             ),
-            
+
 // =================================================== Search Bar ===================================================
             Autocomplete<String>(
               optionsBuilder: (value) {
@@ -79,6 +79,7 @@ class _NoteScreenState extends State<NoteScreen> {
                   },
                 ),
               ),
+            NoteWidget(title: 'TITLE', lastUpdateAt: DateTime.now(), content: 'jdafjkahskdjfhkhjgfdsgjhjgfjsajkfkjhsJKFHDashjkdhSAHFJKSJBIUKJkhjkhkihlkdanfkjnejdbjdx nbm,xcjdgadbzbnj,,zendx. ,,,zs8u fanlz,sm fuwbse nodjflsdkfameposltybhdxndmja')
           ],
         ),
       ),
