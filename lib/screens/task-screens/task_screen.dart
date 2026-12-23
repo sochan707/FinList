@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../models/Task.dart';
-import '../services/task_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/task_card.dart';
-import '../widgets/today_date.dart';
-import '../widgets/add_task_form.dart';
+import 'package:intl/intl.dart';
+import '../../models/Task.dart';
+import '../../services/task_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/task_card.dart';
+import 'add_task_form.dart';
 
 class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
@@ -12,8 +12,6 @@ class TaskScreen extends StatefulWidget {
   @override
   State<TaskScreen> createState() => _TaskScreenState();
 }
-
-
 
 class _TaskScreenState extends State<TaskScreen> {
   final TaskService taskService = TaskService();
@@ -72,7 +70,10 @@ class _TaskScreenState extends State<TaskScreen> {
             ),
 
             const SizedBox(height: 4),
-            const TodayDate(),
+            Text(
+              DateFormat('EEEE, d MMMM').format(DateTime.now()),
+              style: const TextStyle(color: AppTheme.textColor, fontSize: 16),
+            ),
             const SizedBox(height: 24),
 
             // add button
@@ -81,7 +82,7 @@ class _TaskScreenState extends State<TaskScreen> {
               child: TextButton(
                 onPressed: onAddTask,
                 style: TextButton.styleFrom(backgroundColor: AppTheme.buttonColor, padding: const EdgeInsets.all(18),),
-                child: const Text( '+ Add task',style: TextStyle(fontSize: 16,fontWeight: FontWeight.w500, color: AppTheme.titleColor,),
+                child: const Text( '+ Add task',style: TextStyle(fontSize: 16, color: AppTheme.titleColor,),
                 ),
               ),
             ),
@@ -115,5 +116,3 @@ class _TaskScreenState extends State<TaskScreen> {
     );
   }
 }
-
-

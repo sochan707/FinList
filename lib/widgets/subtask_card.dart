@@ -16,7 +16,7 @@ class SubtaskCard extends StatelessWidget {
         decoration: BoxDecoration( color: AppTheme.taskCardColor, borderRadius: BorderRadius.circular(14),
         ),
         alignment: Alignment.center,
-        child: const Text( 'No subtask yet',style: TextStyle(fontSize: 14, color: AppTheme.textColor),
+        child: const Text('No subtask yet',style: TextStyle(fontSize: 14, color: AppTheme.textColor),
         ),
       );
     } // 

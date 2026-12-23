@@ -20,7 +20,6 @@ class TaskCard extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     if(task == null){
       return Container(
         width: double.infinity, height: 150,
