@@ -21,7 +21,7 @@ enum NavButtons {
 class BottomNavBar extends StatefulWidget {
   final ValueChanged<int>? onTabSelected;
 
-  BottomNavBar({super.key, this.onTabSelected});
+  const BottomNavBar({super.key, this.onTabSelected});
 
   @override
   State<BottomNavBar> createState() => _BottomNavBarState();
