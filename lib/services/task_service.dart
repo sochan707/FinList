@@ -46,3 +46,5 @@ class TaskService {
     tasks.remove(task);
   }
 }
+
+final TaskService shareTaskService = TaskService();
