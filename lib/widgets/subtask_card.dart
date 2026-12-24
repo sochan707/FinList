@@ -29,7 +29,7 @@ class SubtaskCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon( subtask!.isCompleted? Icons.check_circle: Icons.radio_button_unchecked_outlined, color: AppTheme.titleColor,size: 20,
+          Icon(subtask!.isCompleted? Icons.check_circle: Icons.radio_button_unchecked_outlined, color: AppTheme.titleColor,size: 20,
           ),
           const SizedBox(width: 20),
           Text(subtask!.title, style: const TextStyle(fontSize: 15, color: AppTheme.titleColor),

@@ -12,10 +12,19 @@ class SubtaskForm extends StatefulWidget {
 }
 
 class _SubtaskFormState extends State<SubtaskForm> {
+  final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   DateTime? _selectedDeadline;
   Priorties _selectedPriority = Priorties.Medium;
+  
+// ===================================== Function ======================================
+  void _saveSubtask(){
+    if(!(_formKey.currentState!.validate())) return;
 
+    final title = _titleController.text.trim();
+  }
+
+// ====================================== Build ========================================
   @override
   Widget build(BuildContext context) {
     const controlTextStyle = TextStyle(
@@ -40,33 +49,43 @@ class _SubtaskFormState extends State<SubtaskForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ============================================= TextFormField + Trash can =========================================
+          // ============================================= TextFormField + Cancel =========================================
           Row(
             children: [
               Expanded(
-                child: TextFormField(
-                  controller: _titleController,
-                  style: const TextStyle(
-                    color: AppTheme.titleColor,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                  decoration: const InputDecoration(
-                    hintText: 'Enter subtask',
-                    hintStyle: TextStyle(color: Color(0xFF7D7480)),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 4),
+                child: Form(
+                  key: _formKey,
+                  child: TextFormField(
+                    controller: _titleController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter a subtask title';
+                      }
+                      return null;
+                    },
+                    style: const TextStyle(
+                      color: AppTheme.titleColor,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: 'Enter subtask',
+                      hintStyle: TextStyle(color: Color(0xFF7D7480)),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 4),
+                    ),
                   ),
                 ),
               ),
 
               IconButton(
-                onPressed: () {},
+                onPressed: () => Navigator.pop(context),
                 tooltip: 'Delete subtask',
-                icon: const Icon(Icons.delete_outline_rounded),
+                icon: const Icon(Icons.clear_rounded),
                 iconSize: 30,
                 color: const Color(0xFF616161),
               ),

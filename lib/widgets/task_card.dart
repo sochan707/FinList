@@ -28,6 +28,27 @@ class TaskCard extends StatelessWidget {
     }
   }
 
+  Color getCardColor() {
+    final deadline = task?.deadline;
+
+    if (deadline == null || task?.status == Status.DONE) {
+      return AppTheme.taskCardColor;
+    }
+
+    final today = DateUtils.dateOnly(DateTime.now());
+    final warningDate = DateTime(today.year, today.month, today.day + 3);
+
+    if (deadline.isBefore(today)) {
+      return Colors.red.shade400;
+    }
+
+    if (!deadline.isAfter(warningDate)) {
+      return Colors.yellow.shade100;
+    }
+
+    return AppTheme.taskCardColor;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (task == null) {
@@ -54,7 +75,7 @@ class TaskCard extends StatelessWidget {
       child: Ink(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppTheme.taskCardColor,
+          color: getCardColor(),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(

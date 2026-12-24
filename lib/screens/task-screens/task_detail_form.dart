@@ -190,6 +190,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                 IconButton(
                   onPressed: () {
                     showModalBottomSheet(
+                      isScrollControlled: true,
                       context: context,
                       builder: (BuildContext context) {
                         return SubtaskForm();
