@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import '../screens/task_screen.dart';
-import '../screens/deadline_screen.dart';
+import '../screens/dateline/deadline_screen.dart';
 import '../screens/note-pages/note_screen.dart';
 
 
