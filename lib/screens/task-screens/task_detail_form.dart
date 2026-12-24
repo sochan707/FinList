@@ -1,3 +1,4 @@
+import 'package:finlist/screens/task-screens/subtask_form.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
@@ -5,23 +6,24 @@ import '../../models/Task.dart';
 import '../../widgets/subtask_card.dart';
 import '../../widgets/task_dateline.dart';
 
-enum FormStates {CREATE, EDIT}
+enum FormStates { CREATE, EDIT }
 
-class TaskForm extends StatefulWidget {
+class TaskDetailForm extends StatefulWidget {
   final Task? task;
-  const TaskForm({super.key, this.task});
+  const TaskDetailForm({super.key, this.task});
 
   @override
-  State<TaskForm> createState() => _TaskFormState();
+  State<TaskDetailForm> createState() => _TaskDetailFormState();
 }
 
-class _TaskFormState extends State<TaskForm> {
+class _TaskDetailFormState extends State<TaskDetailForm> {
   final _titleController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   Status _selectedStatus = Status.TODO;
   DateTime? _selectedDeadline;
 
-  FormStates get formState => widget.task == null? FormStates.CREATE : FormStates.EDIT;
+  FormStates get formState =>
+      widget.task == null ? FormStates.CREATE : FormStates.EDIT;
 
   @override
   void dispose() {
@@ -31,14 +33,14 @@ class _TaskFormState extends State<TaskForm> {
 
   void _saveTask() {
     if (!(_formKey.currentState!.validate())) return;
-    
+
     final task = widget.task ?? Task(title: _titleController.text.trim());
 
     task.title = _titleController.text.trim();
     task.status = _selectedStatus;
     task.deadline = _selectedDeadline;
 
-    Navigator.pop(context,task);
+    Navigator.pop(context, task);
   }
 
   @override
@@ -95,7 +97,7 @@ class _TaskFormState extends State<TaskForm> {
 
             const SizedBox(height: 10),
 
-// ========================================= Form ===================================================
+            // ========================================= Form ===================================================
             Form(
               key: _formKey,
               child: TextFormField(
@@ -124,19 +126,14 @@ class _TaskFormState extends State<TaskForm> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.only(
-                    left: 8,
-                    right: 4,
-                    top: 4,
-                    bottom: 4,
-                  ),
+                  padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: AppTheme.textColor),
                   ),
 
-// ========================================= Dropdown ===================================================
+                  // ========================================= Dropdown ===================================================
                   child: DropdownButton<Status>(
                     value: _selectedStatus,
                     underline: const SizedBox(),
@@ -154,8 +151,11 @@ class _TaskFormState extends State<TaskForm> {
                         value: Status.PROGRESS,
                         child: Text('PROGRESS'),
                       ),
-                      if(formState == FormStates.EDIT)
-                        const DropdownMenuItem(value: Status.DONE, child: Text('DONE')),
+                      if (formState == FormStates.EDIT)
+                        const DropdownMenuItem(
+                          value: Status.DONE,
+                          child: Text('DONE'),
+                        ),
                     ],
                     onChanged: (newStatus) {
                       if (newStatus != null) {
@@ -164,7 +164,7 @@ class _TaskFormState extends State<TaskForm> {
                     },
                   ),
                 ),
-// ========================================= Dateline seleced ===================================================
+                // ========================================= Dateline seleced ===================================================
                 TaskDateline(
                   onDateSelected: (date) =>
                       setState(() => _selectedDeadline = date),
@@ -186,9 +186,15 @@ class _TaskFormState extends State<TaskForm> {
                     color: AppTheme.titleColor,
                   ),
                 ),
+                // ================================================ showModelBottomSheet =====================================
                 IconButton(
                   onPressed: () {
-                    // TODO: Implement subtask creation.
+                    showModalBottomSheet(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return SubtaskForm();
+                      },
+                    );
                   },
                   icon: const Icon(
                     Icons.add,

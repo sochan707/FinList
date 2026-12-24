@@ -6,7 +6,7 @@ import '../../models/Task.dart';
 import '../../services/task_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/task_card.dart';
-import 'task_form.dart';
+import 'task_detail_form.dart';
 
 class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
@@ -40,7 +40,7 @@ class _TaskScreenState extends State<TaskScreen> {
     final newTask = await Navigator.push<Task>(
       context,
       MaterialPageRoute(
-        builder: (_) => const TaskForm(), // CREATE
+        builder: (_) => const TaskDetailForm(), // CREATE
       ),
     );
 
@@ -55,13 +55,12 @@ class _TaskScreenState extends State<TaskScreen> {
     final updatedTask = await Navigator.push<Task>(
       context,
       MaterialPageRoute(
-        builder: (_) => TaskForm(task: task), // EDIT
+        builder: (_) => TaskDetailForm(task: task), // EDIT
       ),
     );
 
     if (!mounted || updatedTask == null) return;
 
-    // The existing task was updated; rebuild to display its changes.
     setState(() {});
   }
 
@@ -101,7 +100,7 @@ class _TaskScreenState extends State<TaskScreen> {
                       context,
                       MaterialPageRoute(
                         builder: (_) =>
-                            TaskDoneScreen(taskService: taskService),
+                          TaskDoneScreen(taskService: taskService),
                       ),
                     );
                   },

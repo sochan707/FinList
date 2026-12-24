@@ -6,16 +6,22 @@ import '../theme/app_theme.dart';
 class TaskDateline extends StatelessWidget {
   final DateTime? selectedDate;
   final Function(DateTime) onDateSelected;
+  final String placeholder;
+  final ButtonStyle? style;
+  final TextStyle? textStyle;
 
   const TaskDateline({
     super.key,
     required this.onDateSelected,
     required this.selectedDate,
+    this.placeholder = 'dd/mm/yyyy',
+    this.style,
+    this.textStyle,
   });
 
   String formatDate(DateTime? date) {
     if (date == null) {
-      return 'dd/mm/yyyy';
+      return placeholder;
     }
 
     return DateFormat('dd/MM/yyyy').format(date);
@@ -40,6 +46,7 @@ class TaskDateline extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextButton.icon(
       onPressed: () => pickDate(context),
+      style: style,
       icon: const Icon(
         Icons.calendar_month_outlined,
         color: AppTheme.titleColor,
@@ -47,7 +54,9 @@ class TaskDateline extends StatelessWidget {
       ),
       label: Text(
         formatDate(selectedDate),
-        style: const TextStyle(fontSize: 15, color: AppTheme.titleColor),
+        style:
+            textStyle ??
+            const TextStyle(fontSize: 15, color: AppTheme.titleColor),
       ),
     );
   }
