@@ -5,18 +5,23 @@ import '../../models/Task.dart';
 import '../../widgets/subtask_card.dart';
 import '../../widgets/task_dateline.dart';
 
-class AddTaskForm extends StatefulWidget {
-  const AddTaskForm({super.key});
+enum FormStates {CREATE, EDIT}
+
+class TaskForm extends StatefulWidget {
+  final Task? task;
+  const TaskForm({super.key, this.task});
 
   @override
-  State<AddTaskForm> createState() => _AddTaskFormState();
+  State<TaskForm> createState() => _TaskFormState();
 }
 
-class _AddTaskFormState extends State<AddTaskForm> {
+class _TaskFormState extends State<TaskForm> {
   final _titleController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   Status _selectedStatus = Status.TODO;
   DateTime? _selectedDeadline;
+
+  FormStates get formState => widget.task == null? FormStates.CREATE : FormStates.EDIT;
 
   @override
   void dispose() {
@@ -25,18 +30,27 @@ class _AddTaskFormState extends State<AddTaskForm> {
   }
 
   void _saveTask() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    if (!(_formKey.currentState!.validate())) return;
+    
+    final task = widget.task ?? Task(title: _titleController.text.trim());
 
-    Navigator.pop(
-      context,
-      Task(
-        title: _titleController.text.trim(),
-        status: _selectedStatus,
-        deadline: _selectedDeadline,
-      ),
-    );
+    task.title = _titleController.text.trim();
+    task.status = _selectedStatus;
+    task.deadline = _selectedDeadline;
+
+    Navigator.pop(context,task);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final task = widget.task;
+
+    if (task != null) {
+      _titleController.text = task.title;
+      _selectedStatus = task.status;
+      _selectedDeadline = task.deadline;
+    }
   }
 
   @override
@@ -131,16 +145,17 @@ class _AddTaskFormState extends State<AddTaskForm> {
                       fontWeight: FontWeight.bold,
                       color: AppTheme.titleColor,
                     ),
-                    items: const [
-                      DropdownMenuItem(
+                    items: [
+                      const DropdownMenuItem(
                         value: Status.TODO,
                         child: Text('TO DO'),
                       ),
-                      DropdownMenuItem(
+                      const DropdownMenuItem(
                         value: Status.PROGRESS,
                         child: Text('PROGRESS'),
                       ),
-                      DropdownMenuItem(value: Status.DONE, child: Text('DONE')),
+                      if(formState == FormStates.EDIT)
+                        const DropdownMenuItem(value: Status.DONE, child: Text('DONE')),
                     ],
                     onChanged: (newStatus) {
                       if (newStatus != null) {

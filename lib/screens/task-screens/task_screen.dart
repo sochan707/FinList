@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import '../../models/Task.dart';
 import '../../services/task_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/task_card.dart';
-import 'add_task_form.dart';
+import 'task_form.dart';
 
 class TaskScreen extends StatefulWidget {
   const TaskScreen({super.key});
@@ -17,18 +18,18 @@ class _TaskScreenState extends State<TaskScreen> {
   final TaskService taskService = TaskService();
   final List<String> pinnedTaskIds = [];
 
-  void onDeleteTask(String taskId){
+  void onDeleteTask(String taskId) {
     setState(() {
       taskService.deleteTask(taskId);
       pinnedTaskIds.remove(taskId);
     });
   }
 
-  void onPinTask(String taskId){
+  void onPinTask(String taskId) {
     setState(() {
-      if(pinnedTaskIds.contains(taskId)){
+      if (pinnedTaskIds.contains(taskId)) {
         pinnedTaskIds.remove(taskId);
-      }else{
+      } else {
         pinnedTaskIds.add(taskId);
       }
     });
@@ -36,14 +37,32 @@ class _TaskScreenState extends State<TaskScreen> {
 
   Future<void> onAddTask() async {
     final newTask = await Navigator.push<Task>(
-      context, MaterialPageRoute(builder: (context) => const AddTaskForm(),),
+      context,
+      MaterialPageRoute(
+        builder: (_) => const TaskForm(), // CREATE
+      ),
     );
-    if(newTask != null ){
-      setState(() {
-        taskService.tasks.add(newTask);
-      });
-    }
+
+    if (!mounted || newTask == null) return;
+
+    setState(() {
+      taskService.tasks.add(newTask);
+    });
   }
+
+Future<void> onEditTask(Task task) async {
+  final updatedTask = await Navigator.push<Task>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => TaskForm(task: task), // EDIT
+    ),
+  );
+
+  if (!mounted || updatedTask == null) return;
+
+  // The existing task was updated; rebuild to display its changes.
+  setState(() {});
+}
 
   @override
   Widget build(BuildContext context) {
@@ -60,11 +79,21 @@ class _TaskScreenState extends State<TaskScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Today', style: TextStyle( fontSize: 32,fontWeight: FontWeight.bold, color: AppTheme.titleColor, ),
+                const Text(
+                  'Today',
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.titleColor,
+                  ),
                 ),
                 IconButton(
                   onPressed: () {},
-                  icon: const Icon( Icons.task_alt,color: AppTheme.titleColor, size: 28,),
+                  icon: const Icon(
+                    Icons.task_alt,
+                    color: AppTheme.titleColor,
+                    size: 28,
+                  ),
                 ),
               ],
             ),
@@ -81,8 +110,13 @@ class _TaskScreenState extends State<TaskScreen> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: onAddTask,
-                style: TextButton.styleFrom(backgroundColor: AppTheme.buttonColor, padding: const EdgeInsets.all(18),),
-                child: const Text( '+ Add task',style: TextStyle(fontSize: 16, color: AppTheme.titleColor,),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppTheme.buttonColor,
+                  padding: const EdgeInsets.all(18),
+                ),
+                child: const Text(
+                  '+ Add task',
+                  style: TextStyle(fontSize: 16, color: AppTheme.titleColor),
                 ),
               ),
             ),
@@ -100,13 +134,14 @@ class _TaskScreenState extends State<TaskScreen> {
                   mainAxisSpacing: 12,
                   childAspectRatio: 1.5,
                   children: [
-                    for (Task task in tasks) 
-                    TaskCard(
-                      task:task,
-                      isPinned: pinnedTaskIds.contains(task.id),
-                      onDelete: () => onDeleteTask(task.id),
-                      onPin: () => onPinTask(task.id),
-                    )
+                    for (Task task in tasks)
+                      TaskCard(
+                        task: task,
+                        isPinned: pinnedTaskIds.contains(task.id),
+                        onDelete: () => onDeleteTask(task.id),
+                        onPin: () => onPinTask(task.id),
+                        onTap: () => onEditTask(task),
+                      ),
                   ],
                 ),
               ),
