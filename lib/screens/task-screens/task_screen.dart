@@ -1,3 +1,4 @@
+import 'package:finlist/screens/task-screens/task_done_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -50,23 +51,30 @@ class _TaskScreenState extends State<TaskScreen> {
     });
   }
 
-Future<void> onEditTask(Task task) async {
-  final updatedTask = await Navigator.push<Task>(
-    context,
-    MaterialPageRoute(
-      builder: (_) => TaskForm(task: task), // EDIT
-    ),
-  );
+  Future<void> onEditTask(Task task) async {
+    final updatedTask = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TaskForm(task: task), // EDIT
+      ),
+    );
 
-  if (!mounted || updatedTask == null) return;
+    if (!mounted || updatedTask == null) return;
 
-  // The existing task was updated; rebuild to display its changes.
-  setState(() {});
-}
+    // The existing task was updated; rebuild to display its changes.
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    List<Task> tasks = taskService.tasks;
+    final activeTasks = taskService.tasks
+        .where((task) => task.status != Status.DONE)
+        .toList();
+
+    final tasks = <Task>[
+      ...activeTasks.where((task) => pinnedTaskIds.contains(task.id)),
+      ...activeTasks.where((task) => !pinnedTaskIds.contains(task.id)),
+    ];
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -88,7 +96,15 @@ Future<void> onEditTask(Task task) async {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            TaskDoneScreen(taskService: taskService),
+                      ),
+                    );
+                  },
                   icon: const Icon(
                     Icons.task_alt,
                     color: AppTheme.titleColor,

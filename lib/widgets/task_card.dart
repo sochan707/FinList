@@ -16,7 +16,7 @@ class TaskCard extends StatelessWidget {
     this.isPinned = false,
     this.onPin,
     this.onDelete,
-    this.onTap
+    this.onTap,
   });
 
   void handleMenu(String value) {
@@ -63,7 +63,7 @@ class TaskCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (isPinned)
+                if (isPinned && task!.status != Status.DONE)
                   const Icon(
                     Icons.push_pin,
                     size: 16,
@@ -120,23 +120,24 @@ class TaskCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  PopupMenuItem(
-                    value: 'pin',
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.push_pin_outlined,
-                          size: 18,
-                          color: AppTheme.titleColor,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          isPinned ? 'Unpin' : 'Pin',
-                          style: const TextStyle(color: AppTheme.titleColor),
-                        ),
-                      ],
+                  if (task!.status != Status.DONE)
+                    PopupMenuItem(
+                      value: 'pin',
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.push_pin_outlined,
+                            size: 18,
+                            color: AppTheme.titleColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            isPinned ? 'Unpin' : 'Pin',
+                            style: const TextStyle(color: AppTheme.titleColor),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
                 child: Container(
                   width: 22,
