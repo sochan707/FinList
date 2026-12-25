@@ -1,53 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import '../screens/task-screens/task_screen.dart';
-import '../screens/deadline_screen.dart';
-import '../screens/note-pages/note_screen.dart';
 
 enum NavButtons {
-  TASK(icon: Icons.home, pageName: "Home", destinations: TaskScreen()),
-  NOTE(icon: Icons.note, pageName: "Note", destinations: NoteScreen()),
-  DEADLINE(icon: Icons.calendar_month, pageName: "Deadline", destinations: DeadlineScreen());
+  TASK(icon: Icons.home, pageName: 'Home'),
+  NOTE(icon: Icons.note, pageName: 'Note'),
+  DEADLINE(icon: Icons.calendar_month, pageName: 'Deadline');
 
   final IconData icon;
   final String pageName;
-  final Widget destinations;
 
-  const NavButtons({required this.icon, required this.pageName, required this.destinations});
+  const NavButtons({required this.icon, required this.pageName});
 }
 
-class BottomNavBar extends StatefulWidget {
-  final ValueChanged<int>? onTabSelected;
+class BottomNavBar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onTabSelected;
 
-  const BottomNavBar({super.key, this.onTabSelected});
-
-  @override
-  State<BottomNavBar> createState() => _BottomNavBarState();
-}
-
-class _BottomNavBarState extends State<BottomNavBar> {
-  int selectedIndex = 0;
+  const BottomNavBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onTabSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
-
     return NavigationBar(
-        destinations: [
-          for(int i = 0; i < NavButtons.values.length; i++)
-            NavigationDestination(
-              icon: Icon(NavButtons.values[i].icon), 
-              label: NavButtons.values[i].pageName
-            ),
-        ],
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index){
-          setState(() {
-            selectedIndex = index;
-          });
-
-          widget.onTabSelected?.call(index);
-        },
-        indicatorColor: const Color(0xFFF0F0F0),
-      );
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onTabSelected,
+      indicatorColor: const Color(0xFFF0F0F0),
+      destinations: [
+        for (NavButtons button in NavButtons.values)
+          NavigationDestination(
+            icon: Icon(button.icon),
+            label: button.pageName,
+          ),
+      ],
+    );
   }
 }

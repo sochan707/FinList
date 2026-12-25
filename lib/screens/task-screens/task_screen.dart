@@ -9,14 +9,16 @@ import '../../widgets/task_card.dart';
 import 'task_detail_form.dart';
 
 class TaskScreen extends StatefulWidget {
-  const TaskScreen({super.key});
+  final TaskService? taskService;
+
+  const TaskScreen({super.key, this.taskService});
 
   @override
   State<TaskScreen> createState() => _TaskScreenState();
 }
 
 class _TaskScreenState extends State<TaskScreen> {
-  final TaskService taskService = TaskService();
+  late final TaskService taskService = widget.taskService ?? TaskService();
   final List<String> pinnedTaskIds = [];
 
   void onDeleteTask(String taskId) {
