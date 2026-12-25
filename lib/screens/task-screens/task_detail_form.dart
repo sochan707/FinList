@@ -29,8 +29,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
   DateTime? _selectedDeadline;
   late final Task _draftTask;
 
-  FormStates get formState =>
-      widget.task == null ? FormStates.CREATE : FormStates.EDIT;
+  FormStates get formState => widget.task == null ? FormStates.CREATE : FormStates.EDIT;
 
   @override
   void dispose() {

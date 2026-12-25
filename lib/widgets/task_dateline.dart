@@ -30,9 +30,7 @@ class TaskDateline extends StatelessWidget {
   Future<void> pickDate(BuildContext context) async {
     DateTime? picked = await showDatePicker(
       context: context,
-      initialDate:
-          selectedDate ??
-          DateTime.now(), // if day pick hightligh selecdate if no show now date
+      initialDate: selectedDate ?? DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime(DateTime.now().year + 10, 12, 31),
     );
