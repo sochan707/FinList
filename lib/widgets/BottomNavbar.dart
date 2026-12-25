@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import '../screens/task_screen.dart';
 import '../screens/deadline_screen.dart';
-import '../screens/note_screen.dart';
-
+import '../screens/note-pages/note_screen.dart';
 
 enum NavButtons {
   TASK(icon: Icons.home, pageName: "Home", destinations: TaskScreen()),
@@ -20,7 +19,7 @@ enum NavButtons {
 class BottomNavBar extends StatefulWidget {
   final ValueChanged<int>? onTabSelected;
 
-  BottomNavBar({super.key, this.onTabSelected});
+  const BottomNavBar({super.key, this.onTabSelected});
 
   @override
   State<BottomNavBar> createState() => _BottomNavBarState();

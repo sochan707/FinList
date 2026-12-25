@@ -17,7 +17,7 @@ class TodayDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
+    
     return Text(_formatToday(), style: const TextStyle(color: AppTheme.textColor, fontSize: 16),);
   }
 }
