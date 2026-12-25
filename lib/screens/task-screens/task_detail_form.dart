@@ -11,7 +11,10 @@ enum FormStates { CREATE, EDIT }
 
 class TaskDetailForm extends StatefulWidget {
   final Task? task;
-  const TaskDetailForm({super.key, this.task});
+  final bool reviewOnly;
+
+  const TaskDetailForm({super.key, this.task, this.reviewOnly = false})
+    : assert(!reviewOnly || task != null);
 
   @override
   State<TaskDetailForm> createState() => _TaskDetailFormState();
@@ -36,13 +39,17 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
   }
 
   void _saveTask() {
-    if (!(_formKey.currentState!.validate())) return;
+    final task = widget.task ?? _draftTask;
 
-    final task = _draftTask;
+    if (!widget.reviewOnly) {
+      if (!(_formKey.currentState!.validate())) return;
 
-    task.title = _titleController.text.trim();
+      task.title = _titleController.text.trim();
+      task.deadline = _selectedDeadline;
+      task.subtasks = _draftTask.subtasks;
+    }
+
     task.status = _selectedStatus;
-    task.deadline = _selectedDeadline;
 
     Navigator.pop(context, task);
   }
@@ -51,7 +58,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
   void initState() {
     super.initState();
     final task = widget.task;
-    _draftTask = task ?? Task(title: '');
+    _draftTask = task == null ? Task(title: '') : Task.copy(task);
 
     if (task != null) {
       _titleController.text = task.title;
@@ -103,6 +110,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
               key: _formKey,
               child: TextFormField(
                 controller: _titleController,
+                readOnly: widget.reviewOnly,
                 onFieldSubmitted: (_) => _saveTask(),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
@@ -166,10 +174,13 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                   ),
                 ),
                 // ========================================= Dateline seleced ===================================================
-                TaskDateline(
-                  onDateSelected: (date) =>
-                      setState(() => _selectedDeadline = date),
-                  selectedDate: _selectedDeadline,
+                AbsorbPointer(
+                  absorbing: widget.reviewOnly,
+                  child: TaskDateline(
+                    onDateSelected: (date) =>
+                        setState(() => _selectedDeadline = date),
+                    selectedDate: _selectedDeadline,
+                  ),
                 ),
               ],
             ),
@@ -188,32 +199,33 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                   ),
                 ),
                 // ================================================ showModelBottomSheet =====================================
-                IconButton(
-                  onPressed: () async {
-                    await showModalBottomSheet(
-                      isScrollControlled: true,
-                      context: context,
-                      builder: (BuildContext context) {
-                        return SubtaskForm(task: _draftTask);
-                      },
-                    );
+                if (!widget.reviewOnly)
+                  IconButton(
+                    onPressed: () async {
+                      await showModalBottomSheet(
+                        isScrollControlled: true,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return SubtaskForm(task: _draftTask);
+                        },
+                      );
 
-                    if (!mounted) return;
-                    setState(() {});
-                  },
-                  icon: const Icon(
-                    Icons.add,
-                    color: AppTheme.titleColor,
-                    size: 20,
-                  ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.grey.shade100,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: const BorderSide(color: AppTheme.textColor),
+                      if (!mounted) return;
+                      setState(() {});
+                    },
+                    icon: const Icon(
+                      Icons.add,
+                      color: AppTheme.titleColor,
+                      size: 20,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.grey.shade100,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        side: const BorderSide(color: AppTheme.textColor),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             // ========================================== Display Subtask =========================================
@@ -227,7 +239,15 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                       itemBuilder: (context, index) {
                         final subtask = _draftTask.subtasks[index];
 
+                        if (widget.reviewOnly) {
+                          return SubtaskCard(
+                            key: ValueKey(subtask.id),
+                            subtask: subtask,
+                          );
+                        }
+
                         return SubtaskCard(
+                          key: ValueKey(subtask.id),
                           subtask: subtask,
                           onToggle: () {
                             setState(() {
@@ -237,6 +257,27 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                                 isCompleted: !(subtask.isCompleted),
                               );
                             });
+                          },
+                          onDelete: () {
+                            setState(() {
+                              _subtaskService.deleteSubtask(
+                                task: _draftTask,
+                                subtaskId: subtask.id,
+                              );
+                            });
+                          },
+                          onEdit: () async {
+                            await showModalBottomSheet<void>(
+                              isScrollControlled: true,
+                              context: context,
+                              builder: (_) => SubtaskForm(
+                                task: _draftTask,
+                                subtask: subtask,
+                              ),
+                            );
+
+                            if (!mounted) return;
+                            setState(() {});
                           },
                         );
                       },

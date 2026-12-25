@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/task_card.dart';
 import '../../services/task_service.dart';
+import 'task_detail_form.dart';
 
 class TaskDoneScreen extends StatefulWidget {
   final TaskService taskService;
@@ -15,14 +16,17 @@ class TaskDoneScreen extends StatefulWidget {
 }
 
 class _TaskDoneScreenState extends State<TaskDoneScreen> {
-  void onDeleteTask(String taskId){
+  void onDeleteTask(String taskId) {
     setState(() {
       widget.taskService.deleteTask(taskId);
     });
   }
+
   @override
   Widget build(BuildContext context) {
-    final tasks = widget.taskService.tasks.where((task) => task.status == Status.DONE).toList();
+    final tasks = widget.taskService.tasks
+        .where((task) => task.status == Status.DONE)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -72,9 +76,23 @@ class _TaskDoneScreenState extends State<TaskDoneScreen> {
                     childAspectRatio: 1.5,
                   ),
                   itemBuilder: (context, index) {
+                    final task = tasks[index];
+
                     return TaskCard(
-                      task: tasks[index],
-                      onDelete: () => onDeleteTask(tasks[index].id),
+                      task: task,
+                      onDelete: () => onDeleteTask(task.id),
+                      onTap: () async {
+                        await Navigator.push<Task>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                TaskDetailForm(task: task, reviewOnly: true),
+                          ),
+                        );
+
+                        if (!mounted) return;
+                        setState(() {});
+                      },
                     );
                   },
                 ),

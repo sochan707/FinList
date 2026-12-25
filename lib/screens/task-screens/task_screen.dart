@@ -95,14 +95,17 @@ class _TaskScreenState extends State<TaskScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    await Navigator.push<void>(
                       context,
                       MaterialPageRoute(
                         builder: (_) =>
-                          TaskDoneScreen(taskService: taskService),
+                            TaskDoneScreen(taskService: taskService),
                       ),
                     );
+
+                    if (!mounted) return;
+                    setState(() {});
                   },
                   icon: const Icon(
                     Icons.task_alt,

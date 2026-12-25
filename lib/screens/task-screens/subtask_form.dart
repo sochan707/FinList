@@ -1,5 +1,6 @@
 import 'package:finlist/widgets/task_dateline.dart';
 import 'package:finlist/theme/app_theme.dart';
+
 import '../../models/Subtask.dart';
 import '../../models/Task.dart';
 import '../../services/subtask_service.dart';
@@ -10,8 +11,9 @@ enum Priorities { High, Medium, Low }
 
 class SubtaskForm extends StatefulWidget {
   final Task task;
+  final Subtask? subtask;
 
-  const SubtaskForm({super.key, required this.task});
+  const SubtaskForm({super.key, required this.task, this.subtask});
 
   @override
   State<SubtaskForm> createState() => _SubtaskFormState();
@@ -25,7 +27,23 @@ class _SubtaskFormState extends State<SubtaskForm> {
   DateTime? _selectedDeadline;
   Priorities _selectedPriority = Priorities.Medium;
 
-// ===================================== Function ======================================
+  @override
+  void initState() {
+    super.initState();
+    final subtask = widget.subtask;
+    if (subtask == null) return;
+
+    _titleController.text = subtask.title;
+    _descriptionController.text = subtask.description ?? '';
+    _selectedDeadline = subtask.deadline;
+    _selectedPriority = switch (subtask.priority) {
+      Priority.HIGH => Priorities.High,
+      Priority.MEDIUM => Priorities.Medium,
+      Priority.LOW => Priorities.Low,
+    };
+  }
+
+  // ===================================== Function ======================================
   void _saveSubtask() {
     if (!(_formKey.currentState!.validate())) return;
 
@@ -35,13 +53,25 @@ class _SubtaskFormState extends State<SubtaskForm> {
       Priorities.Low => Priority.LOW,
     };
 
-    _subtaskService.createSubtask(
-      task: widget.task,
-      title: _titleController.text,
-      description: _descriptionController.text,
-      deadline: _selectedDeadline,
-      priority: priority,
-    );
+    final subtask = widget.subtask;
+    if (subtask == null) {
+      _subtaskService.createSubtask(
+        task: widget.task,
+        title: _titleController.text,
+        description: _descriptionController.text,
+        deadline: _selectedDeadline,
+        priority: priority,
+      );
+    } else {
+      _subtaskService.editSubtask(
+        task: widget.task,
+        subtaskId: subtask.id,
+        title: _titleController.text,
+        description: _descriptionController.text,
+        deadline: _selectedDeadline,
+        priority: priority,
+      );
+    }
     Navigator.pop(context);
   }
 
@@ -51,7 +81,8 @@ class _SubtaskFormState extends State<SubtaskForm> {
     _descriptionController.dispose();
     super.dispose();
   }
-// ====================================== Build ========================================
+
+  // ====================================== Build ========================================
   @override
   Widget build(BuildContext context) {
     const controlTextStyle = TextStyle(
@@ -69,14 +100,11 @@ class _SubtaskFormState extends State<SubtaskForm> {
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.fromBorderSide(
-          BorderSide(color: Color(0xFF0796F3), width: 2),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-// ============================================= TextFormField + Cancel =========================================
+          // ============================================= TextFormField + Cancel =========================================
           Row(
             children: [
               Expanded(
@@ -111,7 +139,6 @@ class _SubtaskFormState extends State<SubtaskForm> {
 
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                tooltip: 'Delete subtask',
                 icon: const Icon(Icons.clear_rounded),
                 iconSize: 30,
                 color: const Color(0xFF616161),
@@ -120,7 +147,7 @@ class _SubtaskFormState extends State<SubtaskForm> {
           ),
           const Divider(height: 1, thickness: 1, color: Color(0xFFCEC8D0)),
           const SizedBox(height: 22),
-// ================================================= Deadline =============================================
+          // ================================================= Deadline =============================================
           Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -206,9 +233,26 @@ class _SubtaskFormState extends State<SubtaskForm> {
               ),
               // ======================================== Save Button ===================================
               Center(
-                child: ElevatedButton(
-                  onPressed: _saveSubtask,
-                  child: const Text('Save subtask'),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: _saveSubtask,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.buttonColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    child: Text(
+                      widget.subtask == null ? 'Save subtask' : 'Save changes',
+                      style: TextStyle(color: AppTheme.titleColor),
+                    ),
+                  ),
                 ),
               ),
             ],
