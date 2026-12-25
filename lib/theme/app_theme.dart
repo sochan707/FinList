@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
+  static const Color yellowStar = Color.fromARGB(255, 255, 245, 159);
   
   static const Color background = Colors.white;
 

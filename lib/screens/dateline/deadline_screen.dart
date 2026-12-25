@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/MonthCalendar.dart';
 import 'week_screen.dart';
 
 class DeadlineScreen extends StatefulWidget {
@@ -79,7 +80,7 @@ class _DeadlineScreenState extends State<DeadlineScreen> {
             if (isWeek)
               const Expanded(child: WeekScreen())
             else
-              const Expanded(child: SizedBox()), 
+              const Expanded(child: MonthCalendar()), 
           ],
         ),
       ),

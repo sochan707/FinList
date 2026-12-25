@@ -15,6 +15,7 @@ class WeekScreen extends StatefulWidget {
 class _WeekScreenState extends State<WeekScreen> {
   DateTime selectedDay = DateTime.now();
   DateTime focusedDay = DateTime.now();
+  final TaskService shareTaskService = TaskService();
 
   List<Task> getTasks(DateTime day) {
     List<Task> list = [];

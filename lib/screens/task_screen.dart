@@ -16,7 +16,7 @@ class TaskScreen extends StatefulWidget {
 
 
 class _TaskScreenState extends State<TaskScreen> {
-  final TaskService taskService = shareTaskService;
+  final TaskService taskService = TaskService();
   final List<String> pinnedTaskIds = [];
 
   void onDeleteTask(String taskId){
