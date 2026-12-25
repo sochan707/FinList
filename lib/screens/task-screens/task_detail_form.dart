@@ -5,6 +5,7 @@ import '../../theme/app_theme.dart';
 import '../../models/Task.dart';
 import '../../widgets/subtask_card.dart';
 import '../../widgets/task_dateline.dart';
+import '../../services/subtask_service.dart';
 
 enum FormStates { CREATE, EDIT }
 
@@ -17,10 +18,13 @@ class TaskDetailForm extends StatefulWidget {
 }
 
 class _TaskDetailFormState extends State<TaskDetailForm> {
+  final _subtaskService = SubtaskService();
+
   final _titleController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   Status _selectedStatus = Status.TODO;
   DateTime? _selectedDeadline;
+  late final Task _draftTask;
 
   FormStates get formState =>
       widget.task == null ? FormStates.CREATE : FormStates.EDIT;
@@ -34,7 +38,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
   void _saveTask() {
     if (!(_formKey.currentState!.validate())) return;
 
-    final task = widget.task ?? Task(title: _titleController.text.trim());
+    final task = _draftTask;
 
     task.title = _titleController.text.trim();
     task.status = _selectedStatus;
@@ -47,6 +51,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
   void initState() {
     super.initState();
     final task = widget.task;
+    _draftTask = task ?? Task(title: '');
 
     if (task != null) {
       _titleController.text = task.title;
@@ -85,11 +90,7 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                   style: TextButton.styleFrom(overlayColor: Colors.transparent),
                   child: const Text(
                     'Save',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w400,
-                      color: AppTheme.titleColor,
-                    ),
+                    style: TextStyle(fontSize: 18, color: AppTheme.titleColor),
                   ),
                 ),
               ],
@@ -188,14 +189,17 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                 ),
                 // ================================================ showModelBottomSheet =====================================
                 IconButton(
-                  onPressed: () {
-                    showModalBottomSheet(
+                  onPressed: () async {
+                    await showModalBottomSheet(
                       isScrollControlled: true,
                       context: context,
                       builder: (BuildContext context) {
-                        return SubtaskForm();
+                        return SubtaskForm(task: _draftTask);
                       },
                     );
+
+                    if (!mounted) return;
+                    setState(() {});
                   },
                   icon: const Icon(
                     Icons.add,
@@ -212,8 +216,32 @@ class _TaskDetailFormState extends State<TaskDetailForm> {
                 ),
               ],
             ),
+            // ========================================== Display Subtask =========================================
             const SizedBox(height: 12),
-            const SubtaskCard(),
+            SizedBox(
+              height: 300,
+              child: _draftTask.subtasks.isEmpty
+                  ? const SubtaskCard()
+                  : ListView.builder(
+                      itemCount: _draftTask.subtasks.length,
+                      itemBuilder: (context, index) {
+                        final subtask = _draftTask.subtasks[index];
+
+                        return SubtaskCard(
+                          subtask: subtask,
+                          onToggle: () {
+                            setState(() {
+                              _subtaskService.editSubtask(
+                                task: _draftTask,
+                                subtaskId: subtask.id,
+                                isCompleted: !(subtask.isCompleted),
+                              );
+                            });
+                          },
+                        );
+                      },
+                    ),
+            ),
           ],
         ),
       ),
