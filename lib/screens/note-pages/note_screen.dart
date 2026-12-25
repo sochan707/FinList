@@ -16,6 +16,12 @@ class NoteScreen extends StatefulWidget {
 class _NoteScreenState extends State<NoteScreen> {
   NoteService noteService = NoteService();
 
+  void onDeleteNote(String noteId) {
+    setState(() {
+      noteService.deleteNote(noteId);
+    });
+  }
+
   Future<void> onAddNote() async{
     final newNote = await Navigator.push<Note>(
       context,
@@ -110,11 +116,13 @@ class _NoteScreenState extends State<NoteScreen> {
                     mainAxisSpacing: 12,
                   ),
                   itemBuilder: (context, index) {
+                    final note = noteService.notes[index];
                     return NoteWidget(
-                      title: noteService.notes[index].title!,
-                      lastUpdateAt: noteService.notes[index].lastUpdateAt,
-                      content: noteService.notes[index].content,
-                      onTap: () => onEditNote(noteService.notes[index]),
+                      title: note.title ?? '',
+                      lastUpdateAt: note.lastUpdateAt,
+                      content: note.content,
+                      onTap: () => onEditNote(note),
+                      onDelete: () => onDeleteNote(note.id),
                     );
                   },
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class NoteWidget extends StatelessWidget {
@@ -6,8 +7,22 @@ class NoteWidget extends StatelessWidget {
   final DateTime lastUpdateAt;
   final String content;
   final VoidCallback? onTap;
+  final VoidCallback? onDelete;
 
-  static const List<String> _months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  static const List<String> _months = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+  ];
 
   const NoteWidget({
     super.key,
@@ -15,6 +30,7 @@ class NoteWidget extends StatelessWidget {
     required this.lastUpdateAt,
     required this.content,
     this.onTap,
+    this.onDelete,
   });
 
   @override
@@ -37,13 +53,27 @@ class NoteWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            Text(
-              '${lastUpdateAt.day}, ${_months[lastUpdateAt.month - 1]}',
-              style: const TextStyle(
-                color: AppTheme.textColor,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${lastUpdateAt.day}, ${_months[lastUpdateAt.month - 1]}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppTheme.textColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: onDelete,
+                  tooltip: 'Delete note',
+                  color: AppTheme.titleColor,
+                  icon: const Icon(Icons.delete),
+                ),
+              ],
             ),
             Text(
               title,
@@ -55,11 +85,13 @@ class NoteWidget extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            Text(
-              content,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppTheme.textColor, fontSize: 15),
+            Flexible(
+              child: Text(
+                content,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppTheme.textColor, fontSize: 15),
+              ),
             ),
           ],
         ),
