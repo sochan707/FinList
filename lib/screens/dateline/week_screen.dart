@@ -17,9 +17,13 @@ class _WeekScreenState extends State<WeekScreen> {
   DateTime focusedDay = DateTime.now();
 
   List<Task> getTasks(DateTime day) {
-    return shareTaskService.tasks
-        .where((t) => t.deadline != null && isSameDay(t.deadline, day))
-        .toList();
+    List<Task> list = [];
+    for (Task t in shareTaskService.tasks) {
+      if (t.deadline != null && isSameDay(t.deadline, day)) {
+        list.add(t);
+      }
+    }
+    return list;
   }
 
   List<Subtask> getSubtasks(DateTime day) {
@@ -39,10 +43,7 @@ class _WeekScreenState extends State<WeekScreen> {
 
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.textColor),
-      ),
+      decoration: BoxDecoration( borderRadius: BorderRadius.circular(20), border: Border.all(color: AppTheme.textColor),),
       child: Column(
         children: [
           TableCalendar(
@@ -56,15 +57,12 @@ class _WeekScreenState extends State<WeekScreen> {
               selectedDay = selected;
               focusedDay = focused;
             }),
-            eventLoader: (day) => [...getTasks(day), ...getSubtasks(day)],
-            headerStyle: const HeaderStyle(
+            eventLoader: (day) => [...getTasks(day), ...getSubtasks(day)], headerStyle: const HeaderStyle(
               formatButtonVisible: false,
               titleCentered: true,
             ),
             calendarStyle: const CalendarStyle(
-              selectedDecoration: BoxDecoration(
-                color: AppTheme.buttonColor,
-                shape: BoxShape.circle,
+              selectedDecoration: BoxDecoration(color: AppTheme.buttonColor,shape: BoxShape.circle,
               ),
               todayDecoration: BoxDecoration(
                 color: AppTheme.taskCardColor,
@@ -87,29 +85,47 @@ class _WeekScreenState extends State<WeekScreen> {
               child: ListView(
                 children: [
                   for (Task t in tasks)
-                    ListTile(
-                      leading: Icon(
-                        t.status == Status.DONE
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                        color: AppTheme.titleColor,
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.taskCardColor,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      title: Text(
-                        t.title,
-                        style: const TextStyle(color: AppTheme.titleColor),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.circle, size: 8, color: AppTheme.buttonColor),
+                          const SizedBox(width: 10),
+                          Text(
+                            t.title,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: AppTheme.titleColor,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   for (Subtask s in subtasks)
-                    ListTile(
-                      leading: Icon(
-                        s.isCompleted
-                            ? Icons.check_circle
-                            : Icons.radio_button_unchecked,
-                        color: AppTheme.textColor,
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppTheme.taskCardColor,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      title: Text(
-                        s.title,
-                        style: const TextStyle(color: AppTheme.textColor),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.circle, size: 8, color: AppTheme.textColor),
+                          const SizedBox(width: 10),
+                          Text(
+                            s.title,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: AppTheme.textColor,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                 ],

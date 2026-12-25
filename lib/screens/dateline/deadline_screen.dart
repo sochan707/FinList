@@ -34,44 +34,24 @@ class _DeadlineScreenState extends State<DeadlineScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Title
-            const Text(
-              'Deadline',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.titleColor,
-              ),
-            ),
+            const Text('Deadline',style: TextStyle(fontSize: 32,fontWeight: FontWeight.bold, color: AppTheme.titleColor,), ),
 
             const SizedBox(height: 16),
 
             // Week | Month toggle bar
             Container(
-              decoration: BoxDecoration(
-                color: Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(14),
-              ),
+              decoration: BoxDecoration(color: Colors.grey.shade200, borderRadius: BorderRadius.circular(14), ),
               child: Row(
                 children: [
                   Expanded(
                     child: TextButton(
                       onPressed: selectWeek,
-                      style: TextButton.styleFrom(
-                        backgroundColor:
-                            isWeek ? AppTheme.buttonColor : Colors.transparent,
+                      style: TextButton.styleFrom(backgroundColor: isWeek ? AppTheme.buttonColor : Colors.transparent,
                         padding: const EdgeInsets.only(top: 18, bottom: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
+                        shape: RoundedRectangleBorder( borderRadius: BorderRadius.circular(14), ),
                         overlayColor: Colors.transparent,
                       ),
-                      child: const Text(
-                        'Week',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.titleColor,
-                        ),
+                      child: const Text('Week',style: TextStyle( fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.titleColor,),
                       ),
                     ),
                   ),
@@ -79,21 +59,13 @@ class _DeadlineScreenState extends State<DeadlineScreen> {
                     child: TextButton(
                       onPressed: selectMonth,
                       style: TextButton.styleFrom(
-                        backgroundColor:
-                            !isWeek ? AppTheme.buttonColor : Colors.transparent,
+                        backgroundColor:!isWeek ? AppTheme.buttonColor : Colors.transparent,
                         padding: const EdgeInsets.only(top: 18, bottom: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14),
                         ),
                         overlayColor: Colors.transparent,
                       ),
-                      child: const Text(
-                        'Month',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.titleColor,
-                        ),
+                      child: const Text( 'Month', style: TextStyle( fontSize: 16,fontWeight: FontWeight.bold,color: AppTheme.titleColor,),
                       ),
                     ),
                   ),
@@ -103,11 +75,11 @@ class _DeadlineScreenState extends State<DeadlineScreen> {
 
             const SizedBox(height: 16),
 
-            // Week view or empty Month placeholder
+            // Week view 
             if (isWeek)
               const Expanded(child: WeekScreen())
             else
-              const Expanded(child: SizedBox()), // TODO: connect MonthPage later
+              const Expanded(child: SizedBox()), 
           ],
         ),
       ),
