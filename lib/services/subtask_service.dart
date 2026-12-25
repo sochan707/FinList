@@ -15,9 +15,16 @@ class SubtaskService {
     return null;
   }
 
-  void createSubtask({required Task task, required String title, DateTime? deadline, Priority priority = Priority.MEDIUM}) {
+  void createSubtask({
+    required Task task,
+    required String title,
+    String? description,
+    DateTime? deadline,
+    Priority priority = Priority.MEDIUM,
+  }) {
     final subtask = Subtask(
       title: helper.cleanTitle(title),
+      description: description?.trim(),
       deadline: deadline,
       priority: priority,
     );
@@ -25,7 +32,15 @@ class SubtaskService {
     task.subtasks.add(subtask);
   }
 
-  void editSubtask({required Task task, required String subtaskId, String? title, DateTime? deadline, Priority? priority, bool? isCompleted}) {
+  void editSubtask({
+    required Task task,
+    required String subtaskId,
+    String? title,
+    String? description,
+    DateTime? deadline,
+    Priority? priority,
+    bool? isCompleted,
+  }) {
     Subtask? subtask = getSubtask(task: task, subtaskId: subtaskId);
 
     if (subtask == null) {
@@ -35,7 +50,11 @@ class SubtaskService {
     if (title != null) {
       subtask.title = helper.cleanTitle(title);
     }
-    
+
+    if (description != null) {
+      subtask.description = description.trim();
+    }
+
     subtask.deadline = deadline ?? subtask.deadline;
     subtask.priority = priority ?? subtask.priority;
     subtask.isCompleted = isCompleted ?? subtask.isCompleted;
