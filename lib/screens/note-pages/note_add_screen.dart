@@ -15,7 +15,7 @@ class _NoteAddScreenState extends State<NoteAddScreen> {
   final TextEditingController contentController = TextEditingController();
   final formKey = GlobalKey<FormState>();
 
- 
+
 
   @override
   //opening an existing note

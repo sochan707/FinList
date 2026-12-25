@@ -1,7 +1,7 @@
 import 'package:finlist/widgets/BottomNavbar.dart';
 import 'package:flutter/material.dart';
 
-import 'screens/task_screen.dart';
+import 'screens/task-screens/task_screen.dart';
 import 'screens/dateline/deadline_screen.dart';
 import 'screens/note-pages/note_screen.dart';
 import 'services/task_service.dart';

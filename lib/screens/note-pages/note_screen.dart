@@ -21,7 +21,7 @@ class _NoteScreenState extends State<NoteScreen> {
       context,
       MaterialPageRoute(builder: (context) => const NoteAddScreen()),
       );
-    
+
     if(newNote != null){
       setState(() {
         noteService.addNote(title: newNote.title, content: newNote.content);

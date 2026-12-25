@@ -1,27 +1,29 @@
+import 'package:finlist/screens/task-screens/task_done_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-import '../models/Task.dart';
-import '../services/task_service.dart';
-import '../theme/app_theme.dart';
-import '../widgets/task_card.dart';
-import '../widgets/today_date.dart';
-import '../widgets/add_task_form.dart';
+import '../../models/Task.dart';
+import '../../services/task_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/task_card.dart';
+import 'task_detail_form.dart';
 
 class TaskScreen extends StatefulWidget {
-  final TaskService taskService;
+  final TaskService? taskService;
 
-  const TaskScreen({super.key, required this.taskService});
+  const TaskScreen({super.key, this.taskService});
 
   @override
   State<TaskScreen> createState() => _TaskScreenState();
 }
 
 class _TaskScreenState extends State<TaskScreen> {
+  late final TaskService taskService = widget.taskService ?? TaskService();
   final List<String> pinnedTaskIds = [];
 
   void onDeleteTask(String taskId) {
     setState(() {
-      widget.taskService.deleteTask(taskId);
+      taskService.deleteTask(taskId);
       pinnedTaskIds.remove(taskId);
     });
   }
@@ -39,20 +41,41 @@ class _TaskScreenState extends State<TaskScreen> {
   Future<void> onAddTask() async {
     final newTask = await Navigator.push<Task>(
       context,
-      MaterialPageRoute(builder: (context) => const AddTaskForm()),
+      MaterialPageRoute(
+        builder: (_) => const TaskDetailForm(), // CREATE
+      ),
     );
-    if (!mounted) return;
 
-    if (newTask != null) {
-      setState(() {
-        widget.taskService.tasks.add(newTask);
-      });
-    }
+    if (!mounted || newTask == null) return;
+
+    setState(() {
+      taskService.tasks.add(newTask);
+    });
+  }
+
+  Future<void> onEditTask(Task task) async {
+    final updatedTask = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TaskDetailForm(task: task), // EDIT
+      ),
+    );
+
+    if (!mounted || updatedTask == null) return;
+
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Task> tasks = widget.taskService.tasks;
+    final activeTasks = taskService.tasks
+        .where((task) => task.status != Status.DONE)
+        .toList();
+
+    final tasks = <Task>[
+      ...activeTasks.where((task) => pinnedTaskIds.contains(task.id)),
+      ...activeTasks.where((task) => !pinnedTaskIds.contains(task.id)),
+    ];
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -74,7 +97,18 @@ class _TaskScreenState extends State<TaskScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () async {
+                    await Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            TaskDoneScreen(taskService: taskService),
+                      ),
+                    );
+
+                    if (!mounted) return;
+                    setState(() {});
+                  },
                   icon: const Icon(
                     Icons.task_alt,
                     color: AppTheme.titleColor,
@@ -85,7 +119,10 @@ class _TaskScreenState extends State<TaskScreen> {
             ),
 
             const SizedBox(height: 4),
-            const TodayDate(),
+            Text(
+              DateFormat('EEEE, d MMMM').format(DateTime.now()),
+              style: const TextStyle(color: AppTheme.textColor, fontSize: 16),
+            ),
             const SizedBox(height: 24),
 
             // add button
@@ -99,11 +136,7 @@ class _TaskScreenState extends State<TaskScreen> {
                 ),
                 child: const Text(
                   '+ Add task',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppTheme.titleColor,
-                  ),
+                  style: TextStyle(fontSize: 16, color: AppTheme.titleColor),
                 ),
               ),
             ),
@@ -127,6 +160,7 @@ class _TaskScreenState extends State<TaskScreen> {
                         isPinned: pinnedTaskIds.contains(task.id),
                         onDelete: () => onDeleteTask(task.id),
                         onPin: () => onPinTask(task.id),
+                        onTap: () => onEditTask(task),
                       ),
                   ],
                 ),
