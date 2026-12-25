@@ -3,12 +3,11 @@ import 'package:flutter/widgets.dart';
 import '../screens/task_screen.dart';
 import '../screens/deadline_screen.dart';
 import '../screens/note_screen.dart';
-import '../screens/pet_screen.dart';
+
 
 enum NavButtons {
   TASK(icon: Icons.home, pageName: "Home", destinations: TaskScreen()),
   NOTE(icon: Icons.note, pageName: "Note", destinations: NoteScreen()),
-  PET(icon: Icons.pets, pageName: "Pet", destinations: PetScreen()),
   DEADLINE(icon: Icons.calendar_month, pageName: "Deadline", destinations: DeadlineScreen());
 
   final IconData icon;
